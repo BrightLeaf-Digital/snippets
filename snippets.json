@@ -2474,6 +2474,56 @@
                     "gravityforms/gravityforms.php"
                 ]
             }
+        },
+        {
+            "id": "lock-gravityview-edit-entry-after-approval",
+            "name": "Lock GravityView Edit Entry After Approval",
+            "description": "Stops submitters editing an entry through GravityView Edit Entry once it is approved; moderators can still edit.",
+            "type": "php",
+            "file": "Lock GravityView Edit Entry After Approval.php",
+            "hash": "sha256:d216c7d403709613a47035b2fcc1f1e5207199a7c68b473f5ca56bb530ab8d22",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity View"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityview/gravityview.php"
+                ]
+            }
+        },
+        {
+            "id": "gravityview-entry-view-counter",
+            "name": "GravityView Entry View Counter",
+            "description": "Counts how many times each GravityView Single Entry page is opened, shows the count on the entry, and lets a View sort by most viewed.",
+            "type": "php",
+            "file": "GravityView Entry View Counter.php",
+            "hash": "sha256:a6c17566559480b925b0c3096ca1bc0c75b9770a56c8286d13e6221e62a46ae0",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity View",
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.2",
+                "plugins": [
+                    "gravityview/gravityview.php",
+                    "gravityforms/gravityforms.php"
+                ]
+            }
         }
     ]
 }
