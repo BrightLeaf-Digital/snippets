@@ -47,7 +47,8 @@
                                      */
                                     do_action( 'bld_fc_multifile_decoded', $field_id, $normalized, $entry, $form, $target_form, $step );
                                 } elseif ( 0 === strpos( $raw, 'a:' ) ) { // naive serialize check
-                                    $un = unserialize( $raw ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
+                                    // Never instantiate objects: the source entry value can come from a public form.
+                                    $un = unserialize( $raw, [ 'allowed_classes' => false ] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
                                     if ( is_array( $un ) ) {
                                         $new_entry[ $field_id ] = array_values( array_filter( $un ) );
                                     }
