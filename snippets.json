@@ -3,7 +3,7 @@
     "collection": {
         "name": "BrightLeaf Digital Code Snippets",
         "slug": "brightleaf-code-snippets",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "description": "Free, self-contained code snippets for Gravity Forms and its ecosystem."
     },
     "snippets": [
@@ -605,8 +605,8 @@
             "description": "When Gravity Flow Form Connector creates a new entry, ensure multi‑file upload values are arrays (not JSON strings).",
             "type": "php",
             "file": "Fix Form Connectors creation of new entry with upload multi files.php",
-            "hash": "sha256:27cabe2127dab08e16443128168df629ff1cc289092067a73118cb619fcd9131",
-            "version": "1.0.0",
+            "hash": "sha256:c74629af75f9410df5825b75dc586b7ff0a6ad9824f09e801ebb02cef115aec6",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Flow"
             ],
