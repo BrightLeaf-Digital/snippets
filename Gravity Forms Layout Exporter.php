@@ -25,13 +25,13 @@
 // AJAX: Return all fields (including sub-fields) for a given form
 // ─────────────────────────────────────────────
 add_action(
-        'wp_ajax_get_gppa_form_fields',
+        'wp_ajax_gfle_get_form_fields',
         function () {
 
             // Security: verify nonce
-            check_ajax_referer( 'gf_export_nonce', 'nonce' );
+            check_ajax_referer( 'gfle_export_nonce', 'nonce' );
 
-            if ( ! current_user_can( 'gravityforms_edit_forms' ) ) {
+            if ( ! GFCommon::current_user_can_any( 'gravityforms_edit_forms' ) ) {
                 wp_send_json_error( 'Permission denied', 403 );
             }
 
@@ -82,7 +82,7 @@ add_action(
 add_action(
         'gform_editor_js',
         function () {
-            $nonce = wp_create_nonce( 'gf_export_nonce' );
+            $nonce = wp_create_nonce( 'gfle_export_nonce' );
             ?>
             <script>
                 jQuery(document).ready(function ($) {
@@ -153,7 +153,7 @@ add_action(
                         if (formCache[formId]) return formCache[formId];
 
                         const result = await $.post(ajaxurl, {
-                            action  : 'get_gppa_form_fields',
+                            action  : 'gfle_get_form_fields',
                             nonce   : GF_EXPORT_NONCE,
                             form_id : parseInt(formId),
                         });

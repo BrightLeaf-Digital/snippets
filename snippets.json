@@ -727,8 +727,8 @@
             "description": "Adds \"Export Layout\" button to Gravity Forms editor that exports form structure as formatted HTML table to clipboard.",
             "type": "php",
             "file": "Gravity Forms Layout Exporter.php",
-            "hash": "sha256:2013f1a55765d368ad2dff8ab6803a67d32c63f5d40bda5afb77d0707d7921e8",
-            "version": "1.0.0",
+            "hash": "sha256:b8624b6e823bd1e53b3592c659ce93042ec98a7f4ebcad1974032646fc397ddd",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms",
                 "Gravity Perks"
