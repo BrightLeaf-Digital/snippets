@@ -654,8 +654,8 @@
             "description": "- Adds a custom Gravity Flow step type that generates Gravity Forms Coupons dynamically during a workflow.",
             "type": "php",
             "file": "Gravity Flow Step to Create Coupon Code.php",
-            "hash": "sha256:5e4898e45c6a04181a2ecf39d3a3f061fbf0e97ef40264946eedb985c6811f86",
-            "version": "1.0.0",
+            "hash": "sha256:0836a26edea4518786bc645600fab6193fbe04422eb48f559619afb6a20ee3eb",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Flow",
                 "Gravity Forms"

@@ -444,12 +444,13 @@ add_action(
 			 * @return bool True if the coupon creation should be aborted.
 			 */
 			public function should_abort( $entry ) {
-				$this->required_fields = array_filter( $this->required_fields );
-				if ( empty( $this->required_fields ) ) {
+				// An unsaved setting comes back as an empty string, not an array.
+				$required_fields = is_array( $this->required_fields ) ? array_filter( $this->required_fields ) : [];
+				if ( empty( $required_fields ) ) {
 					return false;
 				}
 
-				foreach ( $this->required_fields as $field_id ) {
+				foreach ( $required_fields as $field_id ) {
 					$value = rgar( $entry, (string) $field_id );
 
 					if ( rgblank( $value ) ) {
