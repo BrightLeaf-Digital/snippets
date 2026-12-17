@@ -53,7 +53,7 @@
 /**
  * Views to lock.
  *
- * @config array View IDs to lock, for example [ 12, 34 ]. Empty locks every View
+ * @config gv_view[] Views to lock. None checked locks every View
  */
 const BLD_GV_LOCK_VIEW_IDS = [];
 // === END CONFIG ===

@@ -2479,8 +2479,8 @@
             "description": "Stops submitters editing an entry through GravityView Edit Entry once it is approved; moderators can still edit.",
             "type": "php",
             "file": "Lock GravityView Edit Entry After Approval.php",
-            "hash": "sha256:d216c7d403709613a47035b2fcc1f1e5207199a7c68b473f5ca56bb530ab8d22",
-            "version": "1.0.0",
+            "hash": "sha256:fbbe06d31e778c84e75a9797b3a27c6d869c57cd1981eaa49ee615c912106bd2",
+            "version": "1.0.1",
             "tags": [
                 "Gravity View"
             ],
@@ -2674,8 +2674,8 @@
             "description": "Moves entries to an Archived view some days after their Gravity Flow workflow completes, where they stay searchable and can be restored.",
             "type": "php",
             "file": "Archive Entries When a Gravity Flow Workflow Completes.php",
-            "hash": "sha256:8a6c51a391e6f9a525c47d96508ede639c289b7c9c74878cae0b5ee936aa29dd",
-            "version": "1.0.0",
+            "hash": "sha256:9cd849b5216b506c5893e5d4f8de95c6e47d8cff2d0f6457a31e1d018824f7d6",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms",
                 "Gravity Flow"

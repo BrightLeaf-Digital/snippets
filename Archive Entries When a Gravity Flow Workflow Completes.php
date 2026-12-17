@@ -55,14 +55,14 @@ const BLD_GF_ARCHIVE_DAYS = 30;
 /**
  * Forms.
  *
- * @config array Form IDs; empty = every form
+ * @config gf_form[] Forms; none checked = every form
  */
 const BLD_GF_ARCHIVE_FORMS = [];
 
 /**
  * Final statuses.
  *
- * @config array Final workflow statuses that count, for example complete or approved; empty = any
+ * @config gflow_status[] Final workflow statuses that count, for example complete or approved; none checked = any
  */
 const BLD_GF_ARCHIVE_STATUSES = [];
 // === END CONFIG ===
