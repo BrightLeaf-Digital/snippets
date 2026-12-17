@@ -35,9 +35,9 @@
  */
 
 // === BEGIN CONFIG ===
-/** @config int ID of the parent form that contains the Nested Form field */
+/** @config gf_form Parent form that contains the Nested Form field */
 const bldNestedParentFormId = 23;
-/** @config int Field ID of the Nested Form field on the parent form */
+/** @config gf_field:bldNestedParentFormId:form Nested Form field on the parent form */
 const bldNestedFieldId = 1;
 /** @config int Field ID of the dropdown on the child form */
 const bldNestedChildDropdownFieldId = 1;

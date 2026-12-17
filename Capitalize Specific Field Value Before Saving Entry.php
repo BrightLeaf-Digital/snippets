@@ -36,10 +36,10 @@
  */
 
 // === BEGIN CONFIG ===
-/** @config int Target form ID. Use 0 to apply to every form */
+/** @config gf_form Target form. None (0) applies to every form */
 const BLD_CAP_FORM_ID = 3;
 
-/** @config int Target field ID. Use 0 to apply to every field on the form. Ignored when the form ID is 0 */
+/** @config gf_field:BLD_CAP_FORM_ID Target field. None (0) applies to every field on the form. Ignored when the form is None */
 const BLD_CAP_FIELD_ID = 16;
 
 /** @config array Transformations to apply, in order */

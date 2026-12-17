@@ -57,7 +57,7 @@ const BLD_POSTSLITE_1_FORM_ID = 0;
 /**
  * The field that holds the post ID.
  *
- * @config gf_field Field holding the ID of the post to update
+ * @config gf_field:BLD_POSTSLITE_1_FORM_ID Field holding the ID of the post to update
  */
 const BLD_POSTSLITE_1_POST_ID_FIELD = 0;
 

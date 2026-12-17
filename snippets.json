@@ -158,8 +158,8 @@
             "description": "By default this code snippet automatically converts the value of a specific text field to uppercase before saving the entry in Gravity Forms.",
             "type": "php",
             "file": "Capitalize Specific Field Value Before Saving Entry.php",
-            "hash": "sha256:bb8cc6a838b0030c56ef87a710648e629dfd455db9bcaf15c7b1cc74e622eb9e",
-            "version": "1.0.0",
+            "hash": "sha256:72b7dbb50f6a87462c44ba7c0d6c0871c62a2e3b398c582a3d853195522cec80",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -325,8 +325,8 @@
             "description": "This JavaScript snippet disables dropdown choices in a Gravity Forms nested form to prevent duplicate selections across child entries within the same batch.",
             "type": "js",
             "file": "Disable Choices Already Picked in a Dropdown on Nested Form by Another Child Entry in the Batch.js",
-            "hash": "sha256:29bcffd6d6c1abb936f87e6d7d81302df4a196794d2adefce990ab65e56a8f6e",
-            "version": "1.0.0",
+            "hash": "sha256:5e1a067301b2af058bd40f2df518b77c9543ab507a5a00e849c3187dc6eb8248",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Perks",
                 "Gravity Forms"
@@ -4267,8 +4267,8 @@
             "description": "Let a form update a post that already exists: its title, content, excerpt and custom fields, but only for people allowed to edit that post.",
             "type": "php",
             "file": "Update an Existing WordPress Post from a Gravity Form.php",
-            "hash": "sha256:34efe7fcb95cbfc181dbd3bf64a2067292bfb4053d00dbefd8fa6d14a76f1be5",
-            "version": "1.0.0",
+            "hash": "sha256:2cc587c78fedaeb941b24cf33ce5e0a68b622fff0225e1eb65a29de08e002100",
+            "version": "1.0.1",
             "tags": [
                 "WordPress",
                 "Gravity Forms"
@@ -4292,8 +4292,8 @@
             "description": "Choose whether the post a form creates is published, saved as a draft, sent for review or kept private, based on what was picked in a field.",
             "type": "php",
             "file": "Set Post Status from a Field Value in Gravity Forms.php",
-            "hash": "sha256:82f1339d1daeb5e08fefb50e6f988a0179002bbd4af433a641a86b96f02cdd0d",
-            "version": "1.0.0",
+            "hash": "sha256:040fc3cce91927ab6651cebaf572c71345e947b2951455635ef6432ad1f88939",
+            "version": "1.0.1",
             "tags": [
                 "WordPress",
                 "Gravity Forms"

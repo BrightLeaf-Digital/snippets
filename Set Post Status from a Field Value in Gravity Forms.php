@@ -54,7 +54,7 @@ const BLD_POSTSLITE_2_FORM_ID = 0;
 /**
  * The field that picks the status.
  *
- * @config gf_field Field whose value picks the post status
+ * @config gf_field:BLD_POSTSLITE_2_FORM_ID Field whose value picks the post status
  */
 const BLD_POSTSLITE_2_FIELD_ID = 0;
 
