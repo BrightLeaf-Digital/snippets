@@ -744,7 +744,7 @@
                 "wordpress": "6.0",
                 "plugins": [
                     "gravityforms/gravityforms.php",
-                    "gravityperks/gravityperks.php"
+                    "spellbook/spellbook.php"
                 ]
             }
         },
