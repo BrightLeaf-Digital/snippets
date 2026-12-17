@@ -49,7 +49,8 @@
  * - Activate and Apply Mark the feed as "Default" if you want it applied to all instances of this
  *   form. Use the "Apply in admin preview" checkbox to see your styles while building the form. To
  *   apply a specific (non-default) feed via URL for testing, append `?blfs_feed=[FEED_ID]` to your
- *   page URL.
+ *   page URL. The override only applies for users who can edit forms; visitors always get the
+ *   form's default or first active feed.
  * - Advanced Management Export/Import: Copy the JSON payload to move styles between forms or
  *   sites. Reset: Use the "Reset defaults" button to clear all configurations and start fresh.
  *
@@ -1307,10 +1308,11 @@ add_action(
 			 * @return array Modified form object.
 			 */
 			public function maybe_set_feed_override_from_request( $form ) {
-				if ( empty( $form ) || empty( $form['id'] ) ) {
+				if ( ! is_array( $form ) || empty( $form['id'] ) ) {
 					return $form;
 				}
-				if ( rgget( 'blfs_feed' ) ) {
+				// Previewing another feed (including an inactive one) is for form editors only.
+				if ( rgget( 'blfs_feed' ) && GFCommon::current_user_can_any( 'gravityforms_edit_forms' ) ) {
 					$form['_blfs_feed_override'] = absint( rgget( 'blfs_feed' ) );
 				}
 				return $form;
