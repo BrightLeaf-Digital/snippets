@@ -50,7 +50,7 @@ const BLD_SPAMLITE_1_SECONDS = 10;
 /**
  * Forms to guard.
  *
- * @config array Form IDs to guard; empty guards every form
+ * @config gf_form[] Forms to guard; none checked guards every form
  */
 const BLD_SPAMLITE_1_FORMS = [];
 // === END CONFIG ===

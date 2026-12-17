@@ -67,7 +67,7 @@
 /**
  * Forms to count.
  *
- * @config array Form IDs whose entries are counted, for example [ 12 ]
+ * @config gf_form[] Forms whose entries are counted
  */
 const BLD_GV_ENTRY_VIEWS_FORM_IDS = [];
 // === END CONFIG ===

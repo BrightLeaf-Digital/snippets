@@ -353,8 +353,8 @@
             "description": "Allows editing of pricing fields in the Gravity Flow inbox entry view, replacing the usual \"Pricing fields are not editable\" message with the real field input.",
             "type": "php",
             "file": "Display Pricing Fields on Forms in Workflow Inbox.php",
-            "hash": "sha256:fa097369c51caadb3a66f7b3c1a22d8f3b849647d2cc934920793ecaed5fe1f1",
-            "version": "1.0.0",
+            "hash": "sha256:1f17207050aebf32f68528e798ba45bf189b4d8e1db0c9f824e44909b9bf6689",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Flow",
                 "Gravity Forms"
@@ -972,8 +972,8 @@
             "description": "This JavaScript snippet prompts users with a confirmation message before submitting a Gravity Form when they select a specific radio button choice.",
             "type": "js",
             "file": "Prompt user to confirm radio selection before submitting form.js",
-            "hash": "sha256:b1c9605dec60ac2108c0fc19f57ebab566ab1f3480e5d723737c09d99c4add9c",
-            "version": "1.0.0",
+            "hash": "sha256:f4968e2b79508adf2d2e7b712feb4e785cef9e6104115d820b8648745f1f5758",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -1047,8 +1047,8 @@
             "description": "This code snippet renames the \"Workflow Complete\" step in Gravity Flow by dynamically replacing it with the actual name of the last completed step in the workflow.",
             "type": "php",
             "file": "Rename Workflow Complete Step.php",
-            "hash": "sha256:93140b1ca7ab4f262b9c715314ce24a3f609c478493fd6b9148efb01c5255149",
-            "version": "1.0.0",
+            "hash": "sha256:9cb59cb1f56204f294fb89fe0ac64a17a784249e5735e104cd8a05aec8080213",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Flow",
                 "Gravity View"
@@ -1153,8 +1153,8 @@
             "description": "Sends email notification to administrators whenever any form submission fails validation.",
             "type": "php",
             "file": "Send Error Notification When Form(s) Fail Validation.php",
-            "hash": "sha256:482f5c22172483688cd6a653546ef540fc0ede3b94c01ef3ad08372e7c58471e",
-            "version": "1.0.0",
+            "hash": "sha256:b2f00c6cc2960c5cfb591c67b4b626e16c7f7699a6fe1fde50ba9ee1bf4dade4",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -2503,8 +2503,8 @@
             "description": "Counts how many times each GravityView Single Entry page is opened, shows the count on the entry, and lets a View sort by most viewed.",
             "type": "php",
             "file": "GravityView Entry View Counter.php",
-            "hash": "sha256:a6c17566559480b925b0c3096ca1bc0c75b9770a56c8286d13e6221e62a46ae0",
-            "version": "1.0.0",
+            "hash": "sha256:08883e69f6ad0bd4546bb299881fdbec2fbdd7a1e39d3b05c0bb3a734110801f",
+            "version": "1.0.1",
             "tags": [
                 "Gravity View",
                 "Gravity Forms"
@@ -2700,8 +2700,8 @@
             "description": "Moves finished or old entries out of the everyday entries list without deleting them, and restores them when needed.",
             "type": "php",
             "file": "Archive and Restore Old Gravity Forms Entries.php",
-            "hash": "sha256:d82656e0d53d451c8f6a30ec040708d98590a2ac96ac4d5d741a7265d7356011",
-            "version": "1.0.0",
+            "hash": "sha256:a95491652d086131795e906e92c039ee5a8bc0ef2012c19f02d103135e872ae2",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -2772,8 +2772,8 @@
             "description": "Sends a notification to the valid addresses instead of losing it because one recipient is empty or not an email address.",
             "type": "php",
             "file": "Remove Empty Addresses from Gravity Forms Notification Recipients.php",
-            "hash": "sha256:9f604640c7df08c92bb3ddedb65e22de224230fd6f9c0e498a84052451654485",
-            "version": "1.0.0",
+            "hash": "sha256:6d8c172cb41b8d88480f17b0a6757349a1ba786f51510db83e90f2e38976837c",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -3040,8 +3040,8 @@
             "description": "Sends someone who registers with an email that already has an account to the login page, and back to the form, instead of showing an error.",
             "type": "php",
             "file": "Redirect to Login When a Registration Email Already Exists.php",
-            "hash": "sha256:04f11c36ea2b4cc6268823b1a5d3879cef96feb328061ca9c0d7a54a879a57aa",
-            "version": "1.0.0",
+            "hash": "sha256:5a6f096641cf5299e6a7786ea103abc9d1f514d4e5fb981cc633e3a86e7b3a0d",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -3288,8 +3288,8 @@
             "description": "Saves one entry when someone double-clicks Submit or the browser sends the same form twice.",
             "type": "php",
             "file": "Prevent Double-Click Duplicate Gravity Forms Submissions.php",
-            "hash": "sha256:71fa01916ac6e1eb320e781d5b82300f37bc2ce66d7e68d44556068d8025a7c8",
-            "version": "1.0.0",
+            "hash": "sha256:8a3eff53f633e56c547b7f6384cf3372501458790448aeb94b57188c0af55db4",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -3605,8 +3605,8 @@
             "description": "Show forms on fully cached pages without stale security tokens, expired forms or another visitor's values: the cached page carries a placeholder, and the form itself is drawn by an uncached request for each visitor.",
             "type": "php",
             "file": "Load Fresh Gravity Forms on Cached Pages.php",
-            "hash": "sha256:b61b8f334732113e87b2ebf00e569e2e633c127b7c296e4de9deb67f253e4179",
-            "version": "1.0.0",
+            "hash": "sha256:04ae554c68bb755aa54dc89620b85d4431142495bd1e511e76b65a6b0cce22d1",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -4419,8 +4419,8 @@
             "description": "Email people a signed link that reopens the form filled in with their entry. Saving changes updates the same entry instead of creating a new one.",
             "type": "php",
             "file": "Edit Your Gravity Forms Entry from a Secure Link.php",
-            "hash": "sha256:c4dfb968cdf7204652c74c9eddcdc5dfdeb0a4c67f6cc8caad6aa6a9dc64cc06",
-            "version": "1.0.0",
+            "hash": "sha256:407e082c853c828aef206e3cb1e4a666eb71305ca3046cb21e5c25a9994b9eb0",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -4810,8 +4810,8 @@
             "description": "Leave products that cost nothing out of the order summary, notifications and entry details, for example a free gift or a \"no thanks\" choice that would otherwise show as a $0.00 line.",
             "type": "php",
             "file": "Hide Zero-Price Products from the Gravity Forms Order Summary.php",
-            "hash": "sha256:5436372d3191439607e3983e1e118890e80659ba3b18c6a3e8aa9b31ac67d6ab",
-            "version": "1.0.0",
+            "hash": "sha256:6432c88d2fe078d370782fa437588d84e00d8d408ddc9d30f1518c5d2560efb0",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -4834,8 +4834,8 @@
             "description": "When a submission has errors, put the cursor in the first field that needs fixing and read out every error, so nobody has to hunt down a long form for the red text.",
             "type": "php",
             "file": "Focus the First Error After Gravity Forms Validation.php",
-            "hash": "sha256:02df0f4a2c143adeb898451d41234d6353db4d124ec58be45bafc1ab21caed72",
-            "version": "1.0.0",
+            "hash": "sha256:86f01a211dbb304ea63987a908f89082c9c6ae7ce2b5b1b4eed1804ecb403cec",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
@@ -4882,8 +4882,8 @@
             "description": "Grey out the Submit button, and the Next button of a multi-page form, until every required field the visitor can see is filled in.",
             "type": "php",
             "file": "Disable the Gravity Forms Submit Button Until Required Fields Are Filled.php",
-            "hash": "sha256:d87294e07660115a5f4b58e26d83908ced7d5481d8e61d11ee920be1c75c5db9",
-            "version": "1.0.0",
+            "hash": "sha256:551c01e9fdaf8cedd33c89f830ce940242dc5b0e4844005ea3a53e809475375a",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],

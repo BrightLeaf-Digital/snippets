@@ -39,7 +39,7 @@
 /**
  * Forms to apply it to.
  *
- * @config array Form IDs, for example [ 5, 9 ]; empty means every form
+ * @config gf_form[] Forms to apply it to; none checked means every form
  */
 const BLD_UXLITE_1_FORMS = [];
 // === END CONFIG ===

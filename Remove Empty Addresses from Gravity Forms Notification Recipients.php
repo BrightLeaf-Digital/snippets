@@ -41,7 +41,7 @@
 /**
  * Forms to clean.
  *
- * @config array Form IDs; empty = every form
+ * @config gf_form[] Forms; none checked = every form
  */
 const BLD_NOTIFYLITE_1_FORMS = [];
 // === END CONFIG ===

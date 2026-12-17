@@ -47,7 +47,7 @@
 /**
  * Forms that always load fresh.
  *
- * @config array Form IDs to load uncached (empty: only forms marked on the page)
+ * @config gf_form[] Forms to load uncached (none checked: only forms marked on the page)
  */
 const BLD_FRESHFORM_FORMS = [];
 // === END CONFIG ===

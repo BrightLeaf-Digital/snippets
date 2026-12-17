@@ -32,7 +32,7 @@
 const bldRadioFieldId = 3;
 /** @config object Map of radio option value to confirmation message */
 const bldRadioMessages = {'First Choice': 'Are you sure you want to submit First Choice?', 'Second Choice': 'Are you sure you want to submit Second Choice?'};
-/** @config array Form IDs to apply to. Empty array applies to every form on the page */
+/** @config gf_form[] Forms to apply to. None checked applies to every form on the page */
 const bldRadioFormIds = [];
 // === END CONFIG ===
 

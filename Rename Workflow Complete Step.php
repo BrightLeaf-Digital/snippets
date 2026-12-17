@@ -20,7 +20,7 @@
  */
 
 // === BEGIN CONFIG ===
-/** @config array Form IDs whose Workflow Complete step should be renamed */
+/** @config gf_form[] Forms whose Workflow Complete step should be renamed */
 const BLD_RENAME_COMPLETE_FORM_IDS = [ 3, 45, 5, 7, 21, 51, 25, 11, 29 ];
 
 // === END CONFIG ===

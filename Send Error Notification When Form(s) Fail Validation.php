@@ -22,10 +22,10 @@
  */
 
 // === BEGIN CONFIG ===
-/** @config array Form IDs to monitor. Empty array monitors every form */
+/** @config gf_form[] Forms to monitor. None checked monitors every form */
 const BLD_VAL_FAIL_WHITELIST = [];
 
-/** @config array Form IDs to skip. Blacklist wins when both lists are set */
+/** @config gf_form[] Forms to skip. Blacklist wins when both lists are set */
 const BLD_VAL_FAIL_BLACKLIST = [];
 
 /** @config email Recipient email. Leave empty to use the site admin email */

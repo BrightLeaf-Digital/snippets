@@ -54,7 +54,7 @@
 /**
  * Forms that offer edit links.
  *
- * @config array Form IDs that offer edit links
+ * @config gf_form[] Forms that offer edit links
  */
 const BLD_EDITLINK_FORMS = [];
 

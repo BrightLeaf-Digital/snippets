@@ -19,7 +19,7 @@
  */
 
 // === BEGIN CONFIG ===
-/** @config array Form IDs where pricing fields should be editable in the workflow inbox */
+/** @config gf_form[] Forms where pricing fields should be editable in the workflow inbox */
 const BLD_PRICING_INBOX_FORM_IDS = [ 5 ];
 
 /** @config array Pricing field types to allow. Empty array allows every pricing type */

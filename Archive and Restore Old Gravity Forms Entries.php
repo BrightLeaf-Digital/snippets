@@ -62,7 +62,7 @@ const BLD_ARCHIVE_AGE_DAYS = 0;
 /**
  * Forms the age rule covers.
  *
- * @config array Form IDs; empty = every active form
+ * @config gf_form[] Forms; none checked = every active form
  */
 const BLD_ARCHIVE_FORMS = [];
 

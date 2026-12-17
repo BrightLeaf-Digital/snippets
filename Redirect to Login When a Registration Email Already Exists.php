@@ -45,7 +45,7 @@
 /**
  * Forms.
  *
- * @config array Form IDs to handle; empty for every form with a user-creating feed
+ * @config gf_form[] Forms to handle; none checked for every form with a user-creating feed
  */
 const BLD_URLITE_1_FORMS = [];
 
