@@ -56,7 +56,7 @@
  * - **coupon** — Comma-separated Freemius coupon IDs.
  * - **discount** — "$10" or "15%".
  * - **site_tiers_label** — Pipe-separated tier labels.
- * - **bearer_constant** — PHP constant name for your Freemius token.
+ * - **bearer_constant** — PHP constant name for your Freemius token. Must start with FS_ or FREEMIUS_ (filter `go_pt_allow_bearer_constant` to allow another name).
  *
  * # 2) Child Plan Shortcode
  *
@@ -1128,7 +1128,17 @@ class Bld_Go_PricingTable {
                 return '<div class="go-pt-error">Automatic mode requires product_id.</div>';
             }
             $const_name = trim( (string) $a['bearer_constant'] );
-            $bearer     = '' !== $const_name && defined( $const_name ) ? (string) constant( $const_name ) : '';
+            // Shortcode attributes come from post authors, so only Freemius-looking constant names
+            // are read; otherwise any constant (DB_PASSWORD, AUTH_KEY) could be sent to the API.
+            $const_ok = (bool) preg_match( '/^(FS|FREEMIUS)_[A-Z0-9_]+$/', $const_name );
+            /**
+             * Filters whether a bearer_constant name may be read as the Freemius API token.
+             *
+             * @param bool   $const_ok   Whether the name is allowed.
+             * @param string $const_name The constant name from the shortcode.
+             */
+            $const_ok = (bool) apply_filters( 'go_pt_allow_bearer_constant', $const_ok, $const_name );
+            $bearer   = $const_ok && defined( $const_name ) ? (string) constant( $const_name ) : '';
             if ( '' === trim( $bearer ) && ! ( class_exists( 'BLD_Freemius_Api' ) && defined( 'FREEMIUS_DEV_ID' ) && defined( 'FREEMIUS_PK' ) && defined( 'FREEMIUS_SK' ) ) ) {
                 return '<div class="go-pt-error">Automatic mode needs the Freemius developer keys or a bearer_constant naming a defined API token constant.</div>';
             }

@@ -594,8 +594,7 @@
                 "php": "8.0",
                 "wordpress": "6.0",
                 "plugins": [
-                    "gravityforms/gravityforms.php",
-                    "gravityview/gravityview.php"
+                    "gravityforms/gravityforms.php"
                 ]
             }
         },
@@ -951,8 +950,8 @@
             "description": "# BrightLeaf Pricing Table — Single-File Shortcode Snippet # Goal - Make it easy to add a clear, modern pricing table to any page with simple shortcodes.",
             "type": "php",
             "file": "Pricing Table Shortcode.php",
-            "hash": "sha256:a6dabdef78aecc811f12ddcdf87b813d769f80ef7db45112834b51f65f535ea4",
-            "version": "1.1.1",
+            "hash": "sha256:7e009a9764f8c8a17caf00c0bb294b6c2cbe26b654ff72f2bc2cbcc72849accf",
+            "version": "1.1.2",
             "tags": [
                 "WordPress"
             ],
@@ -1317,7 +1316,6 @@
                 "wordpress": "6.0",
                 "plugins": [
                     "gravityforms/gravityforms.php",
-                    "gravityview/gravityview.php",
                     "gravityformsadvancedpostcreation/advancedpostcreation.php"
                 ]
             }
