@@ -60,9 +60,10 @@ add_shortcode(
                 return '<p class="countdown-error">Invalid date format. Use dd/mm/yyyy.</p>';
             }
 
-            list($day, $month, $year) = $parts;
+            list($day, $month, $year) = array_map( 'trim', $parts );
 
-            if ( ! checkdate( $month, $day, $year ) ) {
+            // checkdate() takes ints, and PHP 8 throws a TypeError for a non-numeric string.
+            if ( ! ctype_digit( $day ) || ! ctype_digit( $month ) || ! ctype_digit( $year ) || ! checkdate( (int) $month, (int) $day, (int) $year ) ) {
                 return '<p class="countdown-error">Invalid date. Make sure the day, month, and year are valid.</p>';
             }
 

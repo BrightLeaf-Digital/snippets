@@ -257,8 +257,8 @@
             "description": "Creates a real-time countdown timer displaying days, hours, minutes, and seconds until a specified date.",
             "type": "php",
             "file": "Countdown Timer Shortcode.php",
-            "hash": "sha256:ae75162f6a808b4b404200ee9c44cb648f978d9c999a1d644e2fc946d4abd8c4",
-            "version": "1.0.0",
+            "hash": "sha256:c1a70c26d1b732d69d207a3f24b9832cc9db777ddcc87e3cfe50aaf9c0898967",
+            "version": "1.0.1",
             "tags": [
                 "WordPress"
             ],
