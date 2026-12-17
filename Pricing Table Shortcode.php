@@ -98,7 +98,7 @@
  *
  *     [gopricingtable freemius="automatic" product_id="15834" currency="usd" bearer_constant="FS_API_TOKEN"]
  *
- * Tip: Define your token once in wp-config.php.
+ * Tip: Define your token once in your site's wp-config file.
  *
  * # Behavior Notes
  *
