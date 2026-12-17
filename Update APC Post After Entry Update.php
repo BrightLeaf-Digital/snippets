@@ -7,6 +7,11 @@
  *
  * GOAL:
  * This snippet updates a post created by APC when the entry is updated.
+ *
+ * NOTES:
+ * - An administrator can re-sync one entry's posts by hand with a nonce-protected link:
+ *
+ *     wp_nonce_url( add_query_arg( 'bld_apc_resync_entry', $entry_id, admin_url() ), 'bld_apc_resync_entry_' . $entry_id );
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -338,6 +343,9 @@ if ( ! class_exists( 'BLD_APC_Post_Resync' ) ) {
 		/**
 		 * Handle the admin-only manual resync query parameter.
 		 *
+		 * The link must carry a nonce for that entry, so a third-party page cannot make a logged-in
+		 * admin's browser re-sync (and overwrite manual edits to) an APC post.
+		 *
 		 * @return void
 		 */
 		public static function handle_manual_resync_request() {
@@ -347,6 +355,11 @@ if ( ! class_exists( 'BLD_APC_Post_Resync' ) ) {
 
 			$entry_id = (int) rgget( 'bld_apc_resync_entry' );
 			if ( ! $entry_id ) {
+				return;
+			}
+
+			$nonce = sanitize_text_field( (string) rgget( '_wpnonce' ) );
+			if ( ! wp_verify_nonce( $nonce, 'bld_apc_resync_entry_' . $entry_id ) ) {
 				return;
 			}
 

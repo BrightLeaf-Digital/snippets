@@ -1301,8 +1301,8 @@
             "description": "This snippet updates a post created by APC when the entry is updated.",
             "type": "php",
             "file": "Update APC Post After Entry Update.php",
-            "hash": "sha256:e579d79453e7db1c8da06f903b1b508abb3d627303384f0ef6dfc4df184afe33",
-            "version": "1.0.0",
+            "hash": "sha256:eb7b5e8f6023bb366dc6d03e200d4ca77ac15ab24d4abbdf09967904e649c0ef",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms",
                 "Gravity View"
