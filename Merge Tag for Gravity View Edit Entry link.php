@@ -75,7 +75,7 @@ add_filter(
 		}
 
 		// Need a valid entry to build the link.
-		if ( empty( $entry ) || empty( $entry['id'] ) ) {
+		if ( ! is_array( $entry ) || empty( $entry['id'] ) ) {
 			return $text;
 		}
 
@@ -144,6 +144,10 @@ add_filter(
 add_filter(
 	'gform_custom_merge_tags',
 	function ( $merge_tags ) {
+
+		if ( ! is_array( $merge_tags ) ) {
+			return $merge_tags;
+		}
 
 		$merge_tags[] = [
 			'label' => 'GravityView Edit Entry Link',
