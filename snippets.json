@@ -579,8 +579,8 @@
             "description": "This snippet fixes APC's handling of remote URL's in a file upload field.",
             "type": "php",
             "file": "Fix APC's handling of cross-domain File Upload URLs.php",
-            "hash": "sha256:35aedd3200c35c804bb811e0427286537f57c1e3b1fd89def778acf04a28b8f0",
-            "version": "1.0.0",
+            "hash": "sha256:57ed65d983866c69117a8f4a3ff0de77e6a06451b49eaeabedbc97dae03d377a",
+            "version": "1.1.0",
             "tags": [
                 "Gravity Forms",
                 "Gravity View"
