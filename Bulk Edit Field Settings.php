@@ -25,6 +25,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_filter(
         'gform_editor_sidebar_panels',
         function ( $panels ) {
+            if ( ! is_array( $panels ) ) {
+                return $panels;
+            }
             $panels[] = [
                 'id'           => 'bl_bulkedit_panel',
                 'title'        => 'Bulk Field Edit',

@@ -134,8 +134,8 @@
             "description": "This snippet allows you to bulk edit field properties like \"Required,\" \"Visibility,\" \"Allow Duplicates\" and more.",
             "type": "php",
             "file": "Bulk Edit Field Settings.php",
-            "hash": "sha256:93b413ba4718151559cb57f35d2525750edd771f6727743337756ce120f10a90",
-            "version": "1.0.0",
+            "hash": "sha256:cd33761f87606feac973047dc9ee874af23a91d36d96bc5d8c44a5f659fb6f12",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
