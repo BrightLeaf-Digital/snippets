@@ -329,7 +329,7 @@
     add_filter(
             'gform_export_menu',
             static function ( $setting_tabs ) {
-                if ( true === GFCommon::current_user_can_any( 'gravityforms_edit_forms' ) ) {
+                if ( is_array( $setting_tabs ) && true === GFCommon::current_user_can_any( 'gravityforms_edit_forms' ) ) {
                     $icon               = '<svg width="24" height="24" role="presentation" focusable="false"  viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><title>export form</title><g fill="none" class="nc-icon-wrapper"><path d="M5 3.75h14c.69 0 1.25.56 1.25 1.25v14c0 .69-.56 1.25-1.25 1.25H5c-.69 0-1.25-.56-1.25-1.25V5c0-.69.56-1.25 1.25-1.25z" stroke="#111111" stroke-width="1.5"/><path d="M9 4L5 8.5V4h4z" fill="#111111" stroke="#111111"/><path d="M15.286 11L12 8l-3 3" stroke="#111111" stroke-width="1.5"/><path fill="#111111" d="M11 9h2v8h-2z"/></g></svg>';
                     $setting_tabs['40'] = [
                             'name'  => 'export_forms_as_text',
@@ -345,6 +345,9 @@
     add_filter(
             'gform_tooltips',
             static function ( $tooltips ) {
+                if ( ! is_array( $tooltips ) ) {
+                    return $tooltips;
+                }
                 $tooltips['bld_include_field_ids']         = 'Include the internal Field IDs next to each field label.';
                 $tooltips['bld_include_admin_labels']      = 'Include Admin Labels (if set) alongside public labels.';
                 $tooltips['bld_include_choices']           = 'Include field choice lists (text/value/default) for fields that support choices (e.g., Radio, Checkbox, Select).';

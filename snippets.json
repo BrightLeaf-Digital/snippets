@@ -529,8 +529,8 @@
             "description": "This code snippet adds an \"Export Forms as Text\" feature to Gravity Forms, allowing administrators to export form structures, confirmations, notifications, and workflow steps as a downloadable text file.",
             "type": "php",
             "file": "Export forms as text file.php",
-            "hash": "sha256:13a71e52505f2473e8b3c9aaef271959a2fa724250aa426cfa48f6c7fb066d0d",
-            "version": "1.0.0",
+            "hash": "sha256:014b9531765d2278e58c19f054568259ac136d28042274e789b8f8ece8540888",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms",
                 "Gravity Flow"
