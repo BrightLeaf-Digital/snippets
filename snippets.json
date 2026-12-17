@@ -1101,8 +1101,8 @@
             "description": "This code snippet enhances Gravity Flow by allowing workflows to be delayed or restarted based on GravityView approval and subscription payments.",
             "type": "php",
             "file": "Restart workflow on GV approval and subscription payment.php",
-            "hash": "sha256:212da17dc462689bca74c86b97f0346789cd66aa642a7cb7a9d08bace44b899c",
-            "version": "1.2.0",
+            "hash": "sha256:1b20ce02c963fe1caba2d23f5bfdfd1e22d5ab13c353686aa41c793b4543e173",
+            "version": "1.2.1",
             "tags": [
                 "Gravity Flow",
                 "Gravity View",

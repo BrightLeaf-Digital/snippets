@@ -6,6 +6,7 @@
  * @gravityflow
  * @gravityview
  * @gravityforms
+ * @cleanup-cron bld_workflow_restart_replay
  *
  * GOAL:
  * This code snippet enhances **Gravity Flow** by allowing workflows to be delayed or restarted
@@ -35,9 +36,9 @@
  *   after the date field has been restored) can still map the date the restart actually
  *   represents; falls back to the configured date field when no restart has happened.
  * - **Manual Workflow Restart from Admin Panel** – Adds buttons in the **entry detail sidebar**,
- *   allowing admins to manually restart workflows for **GravityView approval** or **subscription
- *   payments**, with an optional date so a catch-up run records the date it actually represents
- *   rather than the date it was clicked.
+ *   allowing users with Gravity Flow's admin-actions capability to manually restart workflows for
+ *   **GravityView approval** or **subscription payments**, with an optional date so a catch-up
+ *   run records the date it actually represents rather than the date it was clicked.
  * - **Ensures Workflow Integrity** – Automatically cancels the initial workflow if delayed until
  *   GravityView approval to prevent redundant execution.
  * - **Route Disapprovals** – Optionally sends a delayed entry to a chosen step when it is
@@ -166,6 +167,9 @@ add_filter(
 add_action(
 	'gravityflow_step_start',
 	static function ( $step_id, $entry_id, $form_id, $step_status, $step ) {
+		if ( ! is_object( $step ) || ! method_exists( $step, '__get' ) ) {
+			return;
+		}
 		$delay_view_approval = $step->__get( 'delay_workflow_checkbox' );
 		if ( $delay_view_approval ) {
 			$entry = GFAPI::get_entry( (int) $entry_id );
@@ -645,8 +649,9 @@ add_action(
 		if ( ! function_exists( 'gravity_flow' ) || ! class_exists( 'GFAPI' ) ) {
 			return;
 		}
-		// Capability guard: only show to users who can view workflow details.
-		if ( class_exists( 'GFCommon' ) && ! GFCommon::current_user_can_any( 'gravityflow_workflow_detail' ) ) {
+		// Capability guard: restarting a workflow is an admin action, so require the same
+		// capability as Gravity Flow's own admin actions (restart, send to step, cancel).
+		if ( ! class_exists( 'GFCommon' ) || ! GFCommon::current_user_can_any( 'gravityflow_admin_actions' ) ) {
 			return;
 		}
 		$start_step = gravity_flow()->get_workflow_start_step( isset( $form['id'] ) ? (int) $form['id'] : 0, $entry );
@@ -661,20 +666,20 @@ add_action(
 
 		// Handle POSTed actions.
         if ( isset( $_POST['restart_workflow_nonce'] ) && isset( $_POST['restart-workflow-button'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			$nonce_ok = wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['restart_workflow_nonce'] ) ), 'restart_workflow_nonce' ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+			$nonce_ok = wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['restart_workflow_nonce'] ) ), 'restart_workflow_nonce_' . absint( rgar( $entry, 'id' ) ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 			$btn      = sanitize_text_field( wp_unslash( $_POST['restart-workflow-button'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
-			if ( $nonce_ok && ( 'restart_workflow_checkbox' === $btn || 'delay_workflow_checkbox' === $btn ) ) {
+			if ( $nonce_ok && class_exists( 'Gravity_Flow_API' ) && ( 'restart_workflow_checkbox' === $btn || 'delay_workflow_checkbox' === $btn ) ) {
 				// Emulate send-to-first-step like other triggers above.
 				$form_id        = isset( $entry['form_id'] ) ? (int) $entry['form_id'] : 0;
 				$gwf            = gravity_flow();
-				$api            = class_exists( 'Gravity_Flow_API' ) ? new Gravity_Flow_API( $form_id ) : null;
+				$api            = new Gravity_Flow_API( $form_id );
 				$target_step_id = $start_step->__get( 'restart_target_step' );
 				$target_step    = null;
 				if ( $target_step_id ) {
 					$target_step = $gwf->get_step( $target_step_id );
 				}
 				if ( ! $target_step ) {
-					$steps = $api ? $api->get_steps() : [];
+					$steps = $api->get_steps();
 					if ( is_array( $steps ) && ! empty( $steps ) ) {
 						array_shift( $steps );
 					}
@@ -705,7 +710,7 @@ add_action(
 			}
 		}
 
-		$nonce = wp_create_nonce( 'restart_workflow_nonce' );
+		$nonce = wp_create_nonce( 'restart_workflow_nonce_' . absint( rgar( $entry, 'id' ) ) );
 		ob_start();
 		?>
 		<div class="postbox">
