@@ -1082,7 +1082,7 @@ add_action(
                             for ( const k in vars ){
                                 let v = String(vars[k]||'').trim();
                                 if ( !v ) continue;
-                                v = v.replace(/[;{}\\]/g, ''); // Basic sanitization
+                                v = v.replace(/[;{}\\<>]/g, ''); // Same characters the server strips
                                 varLines.push(`  ${k}: ${v};`);
                             }
                             let css = varLines.length ? `${scopeStr} {\n${varLines.join('\n')}\n}\n\n` : '';
@@ -1493,6 +1493,23 @@ add_action(
 			*/
 
 			/**
+			 * Strips the characters that could end a CSS declaration, rule or the <style> element.
+			 *
+			 * Values are printed into an inline <style> block on the public form, so a value such as
+			 * `red</style><script>` must not get through.
+			 *
+			 * @param mixed $value The raw value from the style payload.
+			 *
+			 * @return string The value, safe to print inside a declaration.
+			 */
+			private function sanitize_css_value( $value ) {
+				if ( ! is_scalar( $value ) ) {
+					return '';
+				}
+				return trim( str_replace( [ ';', '{', '}', '\\', '<', '>' ], '', (string) $value ) );
+			}
+
+			/**
 			 * Helper to generate CSS for a set of overrides.
 			 *
 			 * @param string $selector The base CSS selector for this set of overrides.
@@ -1508,12 +1525,12 @@ add_action(
 				$input_sel        = "$selector input:not([type=\"checkbox\"]):not([type=\"radio\"]), $selector textarea, $selector select";
 				$choice_label_sel = "$selector .gchoice label";
 
-				$label_color  = isset( $ov['label_color'] ) ? trim( (string) $ov['label_color'] ) : '';
-				$label_size   = isset( $ov['label_font_size'] ) ? trim( (string) $ov['label_font_size'] ) : '';
-				$input_bg     = isset( $ov['input_bg'] ) ? trim( (string) $ov['input_bg'] ) : '';
-				$input_text   = isset( $ov['input_text'] ) ? trim( (string) $ov['input_text'] ) : '';
-				$input_border = isset( $ov['input_border'] ) ? trim( (string) $ov['input_border'] ) : '';
-				$input_radius = isset( $ov['input_radius'] ) ? trim( (string) $ov['input_radius'] ) : '';
+				$label_color  = isset( $ov['label_color'] ) ? $this->sanitize_css_value( $ov['label_color'] ) : '';
+				$label_size   = isset( $ov['label_font_size'] ) ? $this->sanitize_css_value( $ov['label_font_size'] ) : '';
+				$input_bg     = isset( $ov['input_bg'] ) ? $this->sanitize_css_value( $ov['input_bg'] ) : '';
+				$input_text   = isset( $ov['input_text'] ) ? $this->sanitize_css_value( $ov['input_text'] ) : '';
+				$input_border = isset( $ov['input_border'] ) ? $this->sanitize_css_value( $ov['input_border'] ) : '';
+				$input_radius = isset( $ov['input_radius'] ) ? $this->sanitize_css_value( $ov['input_radius'] ) : '';
 
 				$css = '';
 				if ( $label_color || $label_size ) {
@@ -1620,12 +1637,10 @@ add_action(
 
 				$var_lines = [];
 				foreach ( $vars as $k => $v ) {
-					$v = trim( (string) $v );
+					$v = $this->sanitize_css_value( $v );
 					if ( '' === $v ) {
 						continue;
 					}
-					// Basic sanitization to prevent breaking out of CSS declaration.
-					$v           = str_replace( [ ';', '{', '}', '\\' ], '', $v );
 					$var_lines[] = "  $k: $v;";
 				}
 

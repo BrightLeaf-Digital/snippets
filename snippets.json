@@ -630,8 +630,8 @@
             "description": "BrightLeaf Digital GF Form Styler (Feed Add-On) Goal - Provide a user-friendly, non-destructive way to style Gravity Forms without writing manual CSS.",
             "type": "php",
             "file": "Form Styler Feed.php",
-            "hash": "sha256:cf3033f03feb8eb2d0ca20faf516da693bd6aa1a933d0d7fa9cd98980b11b973",
-            "version": "1.0.0",
+            "hash": "sha256:4aae1c999514959cf063ddfcdbffd713f36e82585f962eca4683fc7ba54be510",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
