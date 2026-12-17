@@ -951,8 +951,8 @@
             "description": "# BrightLeaf Pricing Table — Single-File Shortcode Snippet # Goal - Make it easy to add a clear, modern pricing table to any page with simple shortcodes.",
             "type": "php",
             "file": "Pricing Table Shortcode.php",
-            "hash": "sha256:e92a5c0b16354cb9ce3b309a4c8b962d651b18b65c164d33d8b1827d4825a20b",
-            "version": "1.0.0",
+            "hash": "sha256:24a598cdc040e80dab7be08af46e0c3068ddf2a9ba67389ca1017710df915a05",
+            "version": "1.1.0",
             "tags": [
                 "WordPress"
             ],

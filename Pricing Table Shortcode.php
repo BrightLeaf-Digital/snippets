@@ -134,6 +134,20 @@
  * - Optional Freemius checkout (Buy and Trial buttons), including license count and billing cycle.
  * - Optional "Automatic" mode to pull plans and prices from your Freemius account.
  * - All CSS and JS are included right here and only appear once per page.
+ * - Freemius pricing is cached and served stale while it refreshes: once the cache_ttl copy
+ *   expires, visitors get the last good copy (kept for a week) and the refresh runs after the
+ *   page has been sent. A failed Freemius call is not retried for a minute, so an outage does
+ *   not slow every page down.
+ * - Completed checkouts are reported to Google Analytics (`gtag` purchase event) and the Meta
+ *   pixel (`fbq` Purchase event) when either is on the page. Each runs on its own, so one that is
+ *   missing or blocked by a consent banner does not stop the other, and trials get a stable
+ *   order ID too. Set localStorage `bld_track_debug` to `1` to log the raw checkout response.
+ *
+ * NOTES:
+ * - Optional developer-scope access: if the site already loads the Freemius PHP SDK class
+ *   `BLD_Freemius_Api` and defines `FREEMIUS_DEV_ID`, `FREEMIUS_PK` and `FREEMIUS_SK`, Automatic
+ *   mode calls the API with those developer keys instead, and `bearer_constant` is not needed.
+ *   Without that class and all three constants, the per-product token is used as before.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -242,7 +256,7 @@ class Bld_Go_PricingTable {
         if ( '' === $product_id ) {
             return new WP_Error( 'go_pt_fs_missing_product', 'Missing Freemius product_id.' );
         }
-        if ( '' === trim( $bearer ) ) {
+        if ( '' === trim( $bearer ) && ! ( class_exists( 'BLD_Freemius_Api' ) && defined( 'FREEMIUS_SK' ) ) ) {
             return new WP_Error( 'go_pt_fs_missing_token', 'Missing Freemius API token.' );
         }
 
@@ -252,49 +266,22 @@ class Bld_Go_PricingTable {
             return new WP_Error( 'go_pt_fs_invalid_currency', 'Invalid currency code. Supported: USD, EUR, GBP.' );
         }
         $url = add_query_arg(
-                [
-                        'currency'    => $currency,
-                        'type'        => 'visible',
-                        'is_enriched' => 'true',
-                ],
-                $endpoint
+            [
+                'currency'    => $currency,
+                'type'        => 'visible',
+                'is_enriched' => 'true',
+            ],
+            $endpoint
         );
 
-        $cache_key = 'bld_go_pt_fs_' . md5( $url );
-        if ( $cache_ttl > 0 ) {
-            $cached = get_transient( $cache_key );
-            if ( $cached ) {
-                return $cached;
-            }
-        }
-
-        $args = [
-                'timeout' => 20,
-                'headers' => [
-                        'Accept'        => 'application/json',
-                        'Authorization' => 'Bearer ' . $bearer,
-                ],
-        ];
-
-        $resp = wp_remote_get( $url, $args );
-        if ( is_wp_error( $resp ) ) {
-            return $resp;
-        }
-        $code = (int) wp_remote_retrieve_response_code( $resp );
-        if ( $code < 200 || $code >= 300 ) {
-            return new WP_Error( 'go_pt_fs_http_' . $code, 'Freemius API error: HTTP ' . $code );
-        }
-        $body = wp_remote_retrieve_body( $resp );
-        $data = json_decode( $body, true );
-        if ( ! is_array( $data ) ) {
-            return new WP_Error( 'go_pt_fs_bad_json', 'Freemius API returned invalid JSON.' );
-        }
-
-        if ( $cache_ttl > 0 ) {
-            set_transient( $cache_key, $data, $cache_ttl );
-        }
-
-        return $data;
+        return $this->get_cached_freemius_json(
+            $url,
+            'bld_go_pt_fs_' . md5( $url ),
+            $cache_ttl,
+            $bearer,
+            'go_pt_fs_',
+            'Freemius API returned invalid JSON.'
+        );
     }
 
     /**
@@ -314,14 +301,14 @@ class Bld_Go_PricingTable {
         if ( '' === $product_id || '' === $coupon_id ) {
             return new WP_Error( 'go_pt_fs_coupon_missing_params', 'Missing Freemius product_id or coupon_id.' );
         }
-        if ( '' === trim( $bearer ) ) {
+        if ( '' === trim( $bearer ) && ! ( class_exists( 'BLD_Freemius_Api' ) && defined( 'FREEMIUS_SK' ) ) ) {
             return new WP_Error( 'go_pt_fs_coupon_missing_token', 'Missing Freemius API token.' );
         }
 
         $endpoint = sprintf(
-                'https://api.freemius.com/v1/products/%s/coupons/%s.json',
-                rawurlencode( $product_id ),
-                rawurlencode( $coupon_id )
+            'https://api.freemius.com/v1/products/%s/coupons/%s.json',
+            rawurlencode( $product_id ),
+            rawurlencode( $coupon_id )
         );
 
         $currency = strtoupper( trim( $currency ) );
@@ -330,27 +317,157 @@ class Bld_Go_PricingTable {
         }
 
         $url = add_query_arg(
-                [
-                        'is_enriched' => 'true',
-                        'currency'    => $currency,
-                ],
-                $endpoint
+            [
+                'is_enriched' => 'true',
+                'currency'    => $currency,
+            ],
+            $endpoint
         );
 
-        $cache_key = 'bld_go_pt_fs_coupon_' . md5( $url );
-        if ( $cache_ttl > 0 ) {
-            $cached = get_transient( $cache_key );
-            if ( $cached ) {
-                return $cached;
+        return $this->get_cached_freemius_json(
+            $url,
+            'bld_go_pt_fs_coupon_' . md5( $url ),
+            $cache_ttl,
+            $bearer,
+            'go_pt_fs_coupon_',
+            'Freemius API returned invalid JSON for coupon.'
+        );
+    }
+
+    // --- Freemius API cache ---
+
+    /**
+     * How long the last good API response is kept as a fallback, in seconds (one week).
+     */
+    const LAST_GOOD_TTL = 604800;
+
+    /**
+     * How long a failed API call blocks new attempts for the same URL, in seconds.
+     */
+    const FAIL_TTL = 60;
+
+    /**
+     * How long a background refresh holds its lock, in seconds.
+     */
+    const LOCK_TTL = 60;
+
+    /**
+     * Timeout for one Freemius API request, in seconds.
+     */
+    const REQUEST_TIMEOUT = 5;
+
+    /**
+     * Freemius refreshes to run after the response is sent, keyed by transient key.
+     *
+     * @var array
+     */
+    private $refresh_queue = [];
+
+    /**
+     * Returns Freemius API JSON through the transient cache without making visitors wait on Freemius.
+     *
+     * - A fresh copy (younger than cache_ttl) is returned as is.
+     * - When it has expired but a last good copy exists (kept for a week), that copy is returned
+     *   and a refresh is queued to run after the response has been sent.
+     * - With no copy at all the API is called now, unless a call for this URL failed in the last minute.
+     * Failures are remembered for a minute, so a Freemius outage does not make every render retry.
+     * With cache_ttl 0 the API is called directly, as before.
+     *
+     * @param string $url          Full API URL.
+     * @param string $cache_key    Transient key for the fresh copy.
+     * @param int    $cache_ttl    Seconds the fresh copy is kept.
+     * @param string $bearer       Freemius API token.
+     * @param string $error_prefix Prefix for WP_Error codes.
+     * @param string $json_error   Message used when the response is not valid JSON.
+     *
+     * @return array|WP_Error Decoded response, or a WP_Error object on failure.
+     */
+    private function get_cached_freemius_json( $url, $cache_key, $cache_ttl, $bearer, $error_prefix, $json_error ) {
+        if ( $cache_ttl <= 0 ) {
+            return $this->request_freemius_json( $url, $bearer, $error_prefix, $json_error );
+        }
+
+        $fresh = get_transient( $cache_key );
+        $last  = get_transient( $cache_key . '_last' );
+        if ( $fresh ) {
+            if ( ! $last ) {
+                set_transient( $cache_key . '_last', $fresh, self::LAST_GOOD_TTL );
             }
+            return $fresh;
+        }
+
+        if ( $last ) {
+            $this->refresh_queue[ $cache_key ] = [ $url, $cache_ttl, $bearer, $error_prefix, $json_error ];
+            if ( ! has_action( 'shutdown', [ $this, 'run_refresh_queue' ] ) ) {
+                add_action( 'shutdown', [ $this, 'run_refresh_queue' ], 100 );
+            }
+            return $last;
+        }
+
+        if ( get_transient( $cache_key . '_fail' ) ) {
+            return new WP_Error( $error_prefix . 'cooldown', 'Freemius API failed in the last minute; not retrying yet.' );
+        }
+
+        return $this->refresh_freemius_json( $url, $cache_key, $cache_ttl, $bearer, $error_prefix, $json_error );
+    }
+
+    /**
+     * Calls the API and stores the result as both the fresh and the last good copy.
+     * A failure is remembered for FAIL_TTL seconds instead.
+     *
+     * @param string $url          Full API URL.
+     * @param string $cache_key    Transient key for the fresh copy.
+     * @param int    $cache_ttl    Seconds the fresh copy is kept.
+     * @param string $bearer       Freemius API token.
+     * @param string $error_prefix Prefix for WP_Error codes.
+     * @param string $json_error   Message used when the response is not valid JSON.
+     *
+     * @return array|WP_Error Decoded response, or a WP_Error object on failure.
+     */
+    private function refresh_freemius_json( $url, $cache_key, $cache_ttl, $bearer, $error_prefix, $json_error ) {
+        $data = $this->request_freemius_json( $url, $bearer, $error_prefix, $json_error );
+        if ( is_wp_error( $data ) ) {
+            set_transient( $cache_key . '_fail', 1, self::FAIL_TTL );
+            return $data;
+        }
+
+        set_transient( $cache_key, $data, $cache_ttl );
+        set_transient( $cache_key . '_last', $data, self::LAST_GOOD_TTL );
+
+        return $data;
+    }
+
+    /**
+     * Performs one authenticated GET against the Freemius API and decodes the JSON body.
+     *
+     * @param string $url          Full API URL.
+     * @param string $bearer       Freemius API token.
+     * @param string $error_prefix Prefix for WP_Error codes.
+     * @param string $json_error   Message used when the response is not valid JSON.
+     *
+     * @return array|WP_Error Decoded response, or a WP_Error object on failure.
+     */
+    private function request_freemius_json( $url, $bearer, $error_prefix, $json_error ) {
+        // Developer-scope keys reach every product, so they replace the per-product bearer tokens.
+        if ( class_exists( 'BLD_Freemius_Api' ) && defined( 'FREEMIUS_DEV_ID' ) && defined( 'FREEMIUS_PK' ) && defined( 'FREEMIUS_SK' ) ) {
+            $path = preg_replace( '#^https://api\.freemius\.com/v1/products/#', '/plugins/', $url );
+            $api  = new BLD_Freemius_Api( 'developer', FREEMIUS_DEV_ID, FREEMIUS_PK, FREEMIUS_SK );
+            $res  = $api->Api( $path );
+            if ( ! is_object( $res ) || isset( $res->error ) ) {
+                $message = is_object( $res ) && isset( $res->error->message ) ? $res->error->message : 'no response';
+                return new WP_Error( $error_prefix . 'api', 'Freemius API error: ' . $message );
+            }
+            $data = json_decode( wp_json_encode( $res ), true );
+
+            return is_array( $data ) ? $data : new WP_Error( $error_prefix . 'bad_json', $json_error );
         }
 
         $args = [
-                'timeout' => 20,
-                'headers' => [
-                        'Accept'        => 'application/json',
-                        'Authorization' => 'Bearer ' . $bearer,
-                ],
+            'timeout' => self::REQUEST_TIMEOUT,
+            'headers' => [
+                'Accept'        => 'application/json',
+                'Authorization' => 'Bearer ' . $bearer,
+            ],
         ];
 
         $resp = wp_remote_get( $url, $args );
@@ -359,19 +476,42 @@ class Bld_Go_PricingTable {
         }
         $code = (int) wp_remote_retrieve_response_code( $resp );
         if ( $code < 200 || $code >= 300 ) {
-            return new WP_Error( 'go_pt_fs_coupon_http_' . $code, 'Freemius API error: HTTP ' . $code );
+            return new WP_Error( $error_prefix . 'http_' . $code, 'Freemius API error: HTTP ' . $code );
         }
         $body = wp_remote_retrieve_body( $resp );
         $data = json_decode( $body, true );
         if ( ! is_array( $data ) ) {
-            return new WP_Error( 'go_pt_fs_coupon_bad_json', 'Freemius API returned invalid JSON for coupon.' );
-        }
-
-        if ( $cache_ttl > 0 ) {
-            set_transient( $cache_key, $data, $cache_ttl );
+            return new WP_Error( $error_prefix . 'bad_json', $json_error );
         }
 
         return $data;
+    }
+
+    /**
+     * Shutdown callback: sends the response to the visitor, then refreshes the queued API responses.
+     * A per-URL lock in the object cache keeps concurrent requests from refreshing the same URL.
+     *
+     * @return void
+     */
+    public function run_refresh_queue() {
+        if ( empty( $this->refresh_queue ) ) {
+            return;
+        }
+        $queue               = $this->refresh_queue;
+        $this->refresh_queue = [];
+
+        if ( function_exists( 'fastcgi_finish_request' ) ) {
+            fastcgi_finish_request();
+        }
+
+        foreach ( $queue as $cache_key => $job ) {
+            if ( get_transient( $cache_key . '_fail' ) || ! wp_cache_add( $cache_key, 1, 'bld_go_pt_refresh', self::LOCK_TTL ) ) {
+                continue;
+            }
+            list( $url, $cache_ttl, $bearer, $error_prefix, $json_error ) = $job;
+            $this->refresh_freemius_json( $url, $cache_key, $cache_ttl, $bearer, $error_prefix, $json_error );
+            wp_cache_delete( $cache_key, 'bld_go_pt_refresh' );
+        }
     }
 
     /**
@@ -405,14 +545,14 @@ class Bld_Go_PricingTable {
         }
         if ( preg_match( '/^\\$\\s*([0-9]+(?:\\.[0-9]+)?)$/', $raw, $m ) ) {
             return [
-                    'type'   => 'dollar',
-                    'amount' => (float) $m[1],
+                'type'   => 'dollar',
+                'amount' => (float) $m[1],
             ];
         }
         if ( preg_match( '/^([0-9]+(?:\\.[0-9]+)?)\\s*%$/', $raw, $m ) ) {
             return [
-                    'type'   => 'percentage',
-                    'amount' => (float) $m[1],
+                'type'   => 'percentage',
+                'amount' => (float) $m[1],
             ];
         }
         return null;
@@ -508,19 +648,19 @@ class Bld_Go_PricingTable {
         $code = (string) ( $coupon['code'] ?? '' );
 
         return [
-                'is_valid'          => $is_active && '' !== $code && '' !== $discount_type && ( $discount_val > 0 || ! empty( $discount_map ) ),
-                'id'                => (string) ( $coupon['id'] ?? '' ),
-                'code'              => $code,
-                'discount_type'     => $discount_type,
-                'discount'          => $discount_val,
-                'discounts'         => $discount_map,
-                'plans'             => $plans_list,
-                'licenses'          => $licenses_list,
-                'cycles'            => $cycles,
-                'redemptions_limit' => $redemptions_limit,
-                'redemptions'       => $redemptions,
-                'start_ts'          => $start_ts,
-                'end_ts'            => $end_ts,
+            'is_valid'          => $is_active && '' !== $code && '' !== $discount_type && ( $discount_val > 0 || ! empty( $discount_map ) ),
+            'id'                => (string) ( $coupon['id'] ?? '' ),
+            'code'              => $code,
+            'discount_type'     => $discount_type,
+            'discount'          => $discount_val,
+            'discounts'         => $discount_map,
+            'plans'             => $plans_list,
+            'licenses'          => $licenses_list,
+            'cycles'            => $cycles,
+            'redemptions_limit' => $redemptions_limit,
+            'redemptions'       => $redemptions,
+            'start_ts'          => $start_ts,
+            'end_ts'            => $end_ts,
         ];
     }
 
@@ -662,24 +802,24 @@ class Bld_Go_PricingTable {
 
                         if ( $amount_off > 0 ) {
                             $applied[] = [
-                                    'id'          => $coupon['id'],
-                                    'code'        => $coupon['code'],
-                                    'type'        => $coupon['discount_type'],
-                                    'scope'       => empty( $coupon['plans'] ) ? 'global' : 'plan',
-                                    'amount_off'  => $amount_off,
-                                    'cycle'       => $cycle,
-                                    'license'     => $licenses_int,
-                                    'plan_id'     => $plan_id,
-                                    'base_price'  => $base_price,
-                                    'final_price' => $final,
+                                'id'          => $coupon['id'],
+                                'code'        => $coupon['code'],
+                                'type'        => $coupon['discount_type'],
+                                'scope'       => empty( $coupon['plans'] ) ? 'global' : 'plan',
+                                'amount_off'  => $amount_off,
+                                'cycle'       => $cycle,
+                                'license'     => $licenses_int,
+                                'plan_id'     => $plan_id,
+                                'base_price'  => $base_price,
+                                'final_price' => $final,
                             ];
                         }
                     }
 
                     $out[ $plan_id ][ $licenses ][ $cycle ] = [
-                            'base'    => $base_price,
-                            'final'   => $final,
-                            'applied' => $applied,
+                        'base'    => $base_price,
+                        'final'   => $final,
+                        'applied' => $applied,
                     ];
                 }
             }
@@ -698,8 +838,8 @@ class Bld_Go_PricingTable {
      */
     public function transform_fs_pricing_to_plans( $fs_data, $labels_override = [] ) {
         $product = [
-                'product_name' => '',
-                'public_key'   => '',
+            'product_name' => '',
+            'public_key'   => '',
         ];
         if ( isset( $fs_data['plugin'] ) && is_array( $fs_data['plugin'] ) ) {
             $product['product_name'] = (string) ( $fs_data['plugin']['title'] ?? '' );
@@ -790,14 +930,14 @@ class Bld_Go_PricingTable {
             }
 
             $plans_out[] = [
-                    'plan_name'  => $plan_title,
-                    'plan_id'    => $plan_id,
-                    'best_value' => $is_featured,
-                    'site_tiers' => $site_tiers,
-                    'terms'      => $terms,
-                    'desc'       => $desc,
-                    'features'   => $features,
-                    'has_trial'  => $has_trial,
+                'plan_name'  => $plan_title,
+                'plan_id'    => $plan_id,
+                'best_value' => $is_featured,
+                'site_tiers' => $site_tiers,
+                'terms'      => $terms,
+                'desc'       => $desc,
+                'features'   => $features,
+                'has_trial'  => $has_trial,
             ];
         }
 
@@ -813,8 +953,8 @@ class Bld_Go_PricingTable {
         }
 
         return [
-                'product' => $product,
-                'plans'   => $plans_out,
+            'product' => $product,
+            'plans'   => $plans_out,
         ];
     }
 
@@ -901,16 +1041,16 @@ class Bld_Go_PricingTable {
                 }
 
                 $plan = [
-                        'plan_name'  => (string) $plan_name,
-                        'plan_id'    => (string) $plan_id,
-                        'best_value' => $best_value,
-                        'site_tiers' => $site_tiers_map,
-                        'terms'      => $terms,
-                        'desc'       => (string) $plan_desc,
-                        'features'   => $features,
-                        'has_trial'  => $has_trial,
-                        'coupon'     => (string) $plan_coupon,
-                        'discount'   => (string) $plan_discount,
+                    'plan_name'  => (string) $plan_name,
+                    'plan_id'    => (string) $plan_id,
+                    'best_value' => $best_value,
+                    'site_tiers' => $site_tiers_map,
+                    'terms'      => $terms,
+                    'desc'       => (string) $plan_desc,
+                    'features'   => $features,
+                    'has_trial'  => $has_trial,
+                    'coupon'     => (string) $plan_coupon,
+                    'discount'   => (string) $plan_discount,
                 ];
 
                 if ( '' !== $plan['plan_id'] || '' !== $plan['plan_name'] ) {
@@ -946,26 +1086,26 @@ class Bld_Go_PricingTable {
      */
     public function render_parent( $atts, $content = null ) {
         $a = shortcode_atts(
-                [
-                        'public_key'          => '',
-                        'product_name'        => '',
-                        'product_id'          => '',
-                        'freemius'            => '', // '', 'manual', 'automatic'
-                        'buy_url'             => '', // used when freemius is empty. requires full url including http(s)://
-                        'trial_url'           => '', // used when freemius is empty. requires full url including http(s)://
-                        'product_prefix'      => '', // used to generate predictable button IDs
-                    // Automatic mode optional controls:
-                        'currency'            => 'usd', // pricing currency for automatic mode
-                        'cache_ttl'           => '21600', // seconds (6h) for automatic mode API cache
-                        'site_tiers_label'    => '', // optional global labels override for automatic mode
-                        'bearer_constant'     => '', // name of a defined() constant that stores the Freemius Bearer token
-                        'coupon'              => '', // comma-separated Freemius coupon IDs (automatic mode only)
-                        'discount'            => '', // manual/empty mode: "$10" or "15%" global discount
-                        'redirect_url'        => '', // redirect URL after purchase (skips confirmation dialog)
-                        'show_annual_monthly' => 'yes',
-                ],
-                $atts,
-                'gopricingtable'
+            [
+                'public_key'          => '',
+                'product_name'        => '',
+                'product_id'          => '',
+                'freemius'            => '', // '', 'manual', 'automatic'
+                'buy_url'             => '', // used when freemius is empty. requires full url including http(s)://
+                'trial_url'           => '', // used when freemius is empty. requires full url including http(s)://
+                'product_prefix'      => '', // used to generate predictable button IDs
+                // Automatic mode optional controls:
+                'currency'            => 'usd', // pricing currency for automatic mode
+                'cache_ttl'           => '21600', // seconds (6h) for automatic mode API cache
+                'site_tiers_label'    => '', // optional global labels override for automatic mode
+                'bearer_constant'     => '', // name of a defined() constant that stores the Freemius Bearer token
+                'coupon'              => '', // comma-separated Freemius coupon IDs (automatic mode only)
+                'discount'            => '', // manual/empty mode: "$10" or "15%" global discount
+                'redirect_url'        => '', // redirect URL after purchase (skips confirmation dialog)
+                'show_annual_monthly' => 'yes',
+            ],
+            $atts,
+            'gopricingtable'
         );
 
         $freemius_mode = strtolower( trim( (string) $a['freemius'] ) );
@@ -977,9 +1117,9 @@ class Bld_Go_PricingTable {
         $auto_public_key   = '';
         $currency          = 'usd';
         $coupon_meta       = [
-                'codes_global' => [],
-                'codes_plan'   => [],
-                'ids'          => [],
+            'codes_global' => [],
+            'codes_plan'   => [],
+            'ids'          => [],
         ];
 
         if ( 'automatic' === $freemius_mode ) {
@@ -988,15 +1128,9 @@ class Bld_Go_PricingTable {
                 return '<div class="go-pt-error">Automatic mode requires product_id.</div>';
             }
             $const_name = trim( (string) $a['bearer_constant'] );
-            if ( '' === $const_name ) {
-                return '<div class="go-pt-error">Automatic mode requires bearer_constant (the name of a defined API token constant).</div>';
-            }
-            if ( ! defined( $const_name ) ) {
-                return '<div class="go-pt-error">Freemius API token constant not defined: ' . esc_html( $const_name ) . '.</div>';
-            }
-            $bearer = (string) constant( $const_name );
-            if ( '' === trim( $bearer ) ) {
-                return '<div class="go-pt-error">Freemius API token is empty.</div>';
+            $bearer     = '' !== $const_name && defined( $const_name ) ? (string) constant( $const_name ) : '';
+            if ( '' === trim( $bearer ) && ! ( class_exists( 'BLD_Freemius_Api' ) && defined( 'FREEMIUS_DEV_ID' ) && defined( 'FREEMIUS_PK' ) && defined( 'FREEMIUS_SK' ) ) ) {
+                return '<div class="go-pt-error">Automatic mode needs the Freemius developer keys or a bearer_constant naming a defined API token constant.</div>';
             }
             $currency = strtolower( preg_replace( '/[^a-z]/i', '', (string) $a['currency'] ) );
             if ( '' === $currency ) {
@@ -1066,19 +1200,19 @@ class Bld_Go_PricingTable {
             $global_code     = trim( (string) $a['coupon'] );
             if ( $global_discount || '' !== $global_code ) {
                 $manual_coupons[] = [
-                        'is_valid'          => true,
-                        'id'                => 'manual-global',
-                        'code'              => '' !== $global_code ? $global_code : 'DISCOUNT',
-                        'discount_type'     => $global_discount['type'] ?? 'dollar',
-                        'discount'          => $global_discount['amount'] ?? 0,
-                        'discounts'         => [],
-                        'plans'             => [],
-                        'licenses'          => [],
-                        'cycles'            => [],
-                        'redemptions_limit' => null,
-                        'redemptions'       => 0,
-                        'start_ts'          => null,
-                        'end_ts'            => null,
+                    'is_valid'          => true,
+                    'id'                => 'manual-global',
+                    'code'              => '' !== $global_code ? $global_code : 'DISCOUNT',
+                    'discount_type'     => $global_discount['type'] ?? 'dollar',
+                    'discount'          => $global_discount['amount'] ?? 0,
+                    'discounts'         => [],
+                    'plans'             => [],
+                    'licenses'          => [],
+                    'cycles'            => [],
+                    'redemptions_limit' => null,
+                    'redemptions'       => 0,
+                    'start_ts'          => null,
+                    'end_ts'            => null,
                 ];
                 if ( '' !== $global_code ) {
                     $coupon_meta['codes_global'][] = $global_code;
@@ -1093,19 +1227,19 @@ class Bld_Go_PricingTable {
                 $use_coupon = ( $plan_disc || '' !== $plan_code ) && '' !== $plan_id;
                 if ( $use_coupon ) {
                     $manual_coupons[] = [
-                            'is_valid'          => true,
-                            'id'                => 'manual-plan-' . $plan_id,
-                            'code'              => '' !== $plan_code ? $plan_code : 'DISCOUNT',
-                            'discount_type'     => $plan_disc['type'] ?? 'dollar',
-                            'discount'          => $plan_disc['amount'] ?? 0,
-                            'discounts'         => [],
-                            'plans'             => [ $plan_id ],
-                            'licenses'          => [],
-                            'cycles'            => [],
-                            'redemptions_limit' => null,
-                            'redemptions'       => 0,
-                            'start_ts'          => null,
-                            'end_ts'            => null,
+                        'is_valid'          => true,
+                        'id'                => 'manual-plan-' . $plan_id,
+                        'code'              => '' !== $plan_code ? $plan_code : 'DISCOUNT',
+                        'discount_type'     => $plan_disc['type'] ?? 'dollar',
+                        'discount'          => $plan_disc['amount'] ?? 0,
+                        'discounts'         => [],
+                        'plans'             => [ $plan_id ],
+                        'licenses'          => [],
+                        'cycles'            => [],
+                        'redemptions_limit' => null,
+                        'redemptions'       => 0,
+                        'start_ts'          => null,
+                        'end_ts'            => null,
                     ];
                     if ( '' !== $plan_code ) {
                         if ( ! isset( $coupon_meta['codes_plan'][ $plan_id ] ) ) {
@@ -1172,161 +1306,161 @@ class Bld_Go_PricingTable {
         }
 
         $payload = [
-                'product'           => [
-                        'product_name' => (string) ( $auto_product_name ?: $a['product_name'] ),
-                        'product_id'   => (string) $a['product_id'],
-                        'public_key'   => (string) ( $auto_public_key ?: $a['public_key'] ),
-                ],
-                'plans'             => $plans,
-                'global_site_tiers' => $global_site_tiers,
-                'ui'                => [
-                        'default_cycle'       => $has_annual ? 'Annual' : 'Monthly',
-                        'save_pct'            => $save_pct,
-                        'show_toggle'         => $show_toggle,
-                        'show_annual_monthly' => ! in_array( strtolower( (string) $a['show_annual_monthly'] ), [ 'no', 'false', '0' ], true ),
-                ],
-                'freemius'          => $freemius_mode,
-                'pricing'           => $pricing_with_coupons,
-                'coupons'           => [
-                        'codes'        => $coupon_meta['codes_global'],
-                        'codes_global' => $coupon_meta['codes_global'],
-                        'codes_plan'   => $coupon_meta['codes_plan'],
-                        'ids'          => $coupon_meta['ids'],
-                        'stack'        => true,
-                ],
-                'urls'              => [
-                        'buy'      => esc_url_raw( (string) $a['buy_url'] ),
-                        'trial'    => esc_url_raw( (string) $a['trial_url'] ),
-                        'redirect' => esc_url_raw( (string) $a['redirect_url'] ),
-                ],
-                'ident'             => [
-                        'prefix' => $prefix,
-                ],
-                'currency'          => strtoupper( $currency ),
+            'product'           => [
+                'product_name' => (string) ( $auto_product_name ?: $a['product_name'] ),
+                'product_id'   => (string) $a['product_id'],
+                'public_key'   => (string) ( $auto_public_key ?: $a['public_key'] ),
+            ],
+            'plans'             => $plans,
+            'global_site_tiers' => $global_site_tiers,
+            'ui'                => [
+                'default_cycle'       => $has_annual ? 'Annual' : 'Monthly',
+                'save_pct'            => $save_pct,
+                'show_toggle'         => $show_toggle,
+                'show_annual_monthly' => ! in_array( strtolower( (string) $a['show_annual_monthly'] ), [ 'no', 'false', '0' ], true ),
+            ],
+            'freemius'          => $freemius_mode,
+            'pricing'           => $pricing_with_coupons,
+            'coupons'           => [
+                'codes'        => $coupon_meta['codes_global'],
+                'codes_global' => $coupon_meta['codes_global'],
+                'codes_plan'   => $coupon_meta['codes_plan'],
+                'ids'          => $coupon_meta['ids'],
+                'stack'        => true,
+            ],
+            'urls'              => [
+                'buy'      => esc_url_raw( (string) $a['buy_url'] ),
+                'trial'    => esc_url_raw( (string) $a['trial_url'] ),
+                'redirect' => esc_url_raw( (string) $a['redirect_url'] ),
+            ],
+            'ident'             => [
+                'prefix' => $prefix,
+            ],
+            'currency'          => strtoupper( $currency ),
         ];
 
         ob_start();
         ?>
-        <section class="go-pt" data-component="go-pricing-table">
-            <?php if ( $show_toggle ) : ?>
-                <div class="go-pt-toggle" role="group" aria-label="Billing cycle">
+		<section class="go-pt" data-component="go-pricing-table">
+			<?php if ( $show_toggle ) : ?>
+			<div class="go-pt-toggle" role="group" aria-label="Billing cycle">
                 <span class="go-pt-toggle__save" data-go-pt="save-banner">
                     Save up to <?php echo esc_html( $save_pct ); ?>%
                 </span>
 
-                    <div class="go-pt-toggle__controls">
-                        <span class="go-pt-toggle__label" data-go-pt="label-monthly">Pay monthly</span>
-                        <button class="go-pt-toggle__switch" type="button" aria-pressed="true" data-go-pt="cycle-switch">
-                            <span class="go-pt-toggle__knob" aria-hidden="true"></span>
-                        </button>
-                        <span class="go-pt-toggle__label is-active" data-go-pt="label-annually">Pay annually</span>
-                    </div>
-                </div>
-            <?php endif; ?>
+		    <div class="go-pt-toggle__controls">
+                <span class="go-pt-toggle__label" data-go-pt="label-monthly">Pay monthly</span>
+                <button class="go-pt-toggle__switch" type="button" aria-pressed="true" data-go-pt="cycle-switch">
+                    <span class="go-pt-toggle__knob" aria-hidden="true"></span>
+                </button>
+                <span class="go-pt-toggle__label is-active" data-go-pt="label-annually">Pay annually</span>
+		    </div>
+			</div>
+			<?php endif; ?>
 
-            <div class="go-pt-coupon-banner" data-go-pt="coupon-banner" aria-live="polite"></div>
+			<div class="go-pt-coupon-banner" data-go-pt="coupon-banner" aria-live="polite"></div>
 
-            <div class="go-pt-grid" data-go-pt="grid" data-plan-count="<?php echo count( $plans ); ?>" style="--go-pt-count: <?php echo count( $plans ); ?>;">
-                <?php
+			<div class="go-pt-grid" data-go-pt="grid" data-plan-count="<?php echo count( $plans ); ?>" style="--go-pt-count: <?php echo count( $plans ); ?>;">
+				<?php
                 foreach ( $plans as $idx => $pl ) :
                     $plan_key = 'plan-' . ( $idx + 1 );
                     $is_best  = ! empty( $pl['best_value'] );
                     ?>
-                    <article class="go-pt-card <?php echo $is_best ? 'is-best' : ''; ?>" data-go-pt="card" data-plan-key="<?php echo esc_attr( $plan_key ); ?>" data-plan-id="<?php echo esc_attr( $pl['plan_id'] ); ?>" data-plan-name="<?php echo esc_attr( $pl['plan_name'] ); ?>">
-                        <?php if ( $is_best ) : ?>
-                            <div class="go-pt-card__badge">Best Value</div>
-                        <?php endif; ?>
+					<article class="go-pt-card <?php echo $is_best ? 'is-best' : ''; ?>" data-go-pt="card" data-plan-key="<?php echo esc_attr( $plan_key ); ?>" data-plan-id="<?php echo esc_attr( $pl['plan_id'] ); ?>" data-plan-name="<?php echo esc_attr( $pl['plan_name'] ); ?>">
+						<?php if ( $is_best ) : ?>
+							<div class="go-pt-card__badge">Best Value</div>
+						<?php endif; ?>
 
-                        <div class="go-pt-card__coupon" data-go-pt="card-coupon-banner" aria-live="polite"></div>
+						<div class="go-pt-card__coupon" data-go-pt="card-coupon-banner" aria-live="polite"></div>
 
-                        <header class="go-pt-card__header">
-                            <h3 class="go-pt-card__title"><?php echo esc_html( $pl['plan_name'] ); ?></h3>
-                            <div class="go-pt-card__price" data-go-pt="price">
-                                <div class="go-pt-card__price-main">
-                                    <span class="go-pt-card__price-old" data-go-pt="price-old"></span>
-                                    <span class="go-pt-card__price-amount" data-go-pt="price-amount">—</span>
-                                </div>
-                                <span class="go-pt-card__price-term" data-go-pt="price-term">per year</span>
-                                <div class="go-pt-card__price-sub" data-go-pt="price-sub">
-                                    <span class="go-pt-card__price-sub-old" data-go-pt="price-sub-old"></span>
-                                    <span class="go-pt-card__price-sub-new" data-go-pt="price-sub-new"></span>
-                                </div>
-                            </div>
-                        </header>
+						<header class="go-pt-card__header">
+							<h3 class="go-pt-card__title"><?php echo esc_html( $pl['plan_name'] ); ?></h3>
+							<div class="go-pt-card__price" data-go-pt="price">
+								<div class="go-pt-card__price-main">
+									<span class="go-pt-card__price-old" data-go-pt="price-old"></span>
+									<span class="go-pt-card__price-amount" data-go-pt="price-amount">—</span>
+								</div>
+								<span class="go-pt-card__price-term" data-go-pt="price-term">per year</span>
+								<div class="go-pt-card__price-sub" data-go-pt="price-sub">
+									<span class="go-pt-card__price-sub-old" data-go-pt="price-sub-old"></span>
+									<span class="go-pt-card__price-sub-new" data-go-pt="price-sub-new"></span>
+								</div>
+							</div>
+						</header>
 
-                        <div class="go-pt-card__controls">
-                            <?php
+						<div class="go-pt-card__controls">
+							<?php
                             $tiers = $pl['site_tiers'];
                             if ( count( $tiers ) > 1 ) :
                                 ?>
-                                <label class="go-pt-card__label" for="<?php echo esc_attr( $plan_key ); ?>-tier">Sites</label>
-                                <select class="go-pt-card__select" id="<?php echo esc_attr( $plan_key ); ?>-tier" data-go-pt="tier-select">
-                                    <?php foreach ( $tiers as $label => $val ) : ?>
-                                        <option value="<?php echo esc_attr( $val ); ?>"><?php echo esc_html( $label ); ?></option>
-                                    <?php endforeach; ?>
-                                </select>
-                            <?php
+								<label class="go-pt-card__label" for="<?php echo esc_attr( $plan_key ); ?>-tier">Sites</label>
+								<select class="go-pt-card__select" id="<?php echo esc_attr( $plan_key ); ?>-tier" data-go-pt="tier-select">
+									<?php foreach ( $tiers as $label => $val ) : ?>
+										<option value="<?php echo esc_attr( $val ); ?>"><?php echo esc_html( $label ); ?></option>
+									<?php endforeach; ?>
+								</select>
+								<?php
                             else :
                                 $label = array_key_first( $tiers );
                                 $val   = $tiers[ $label ];
                                 ?>
-                                <div class="go-pt-card__tier" data-go-pt="tier-static" data-tier-value="<?php echo esc_attr( $val ); ?>">
-                                    <?php echo esc_html( $label ); ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
+								<div class="go-pt-card__tier" data-go-pt="tier-static" data-tier-value="<?php echo esc_attr( $val ); ?>">
+									<?php echo esc_html( $label ); ?>
+								</div>
+							<?php endif; ?>
+						</div>
 
-                        <div class="go-pt-card__cta">
-                            <?php $btn_base_id = $prefix . '-' . strtolower( preg_replace( '/[^a-z0-9]+/i', '-', (string) $pl['plan_name'] ) ); ?>
-                            <button id="<?php echo esc_attr( $btn_base_id ); ?>-buy-button" class="go-pt-btn go-pt-btn--buy <?php echo $is_best ? 'go-pt-btn--best' : ''; ?>"
-                                    data-go-pt="buy"
-                                    data-plan-id="<?php echo esc_attr( $pl['plan_id'] ); ?>"
-                                    data-plan-name="<?php echo esc_attr( $pl['plan_name'] ); ?>">
-                                Buy Now
-                            </button>
-                            <?php if ( ! empty( $pl['has_trial'] ) ) : ?>
-                                <button id="<?php echo esc_attr( $btn_base_id ); ?>-trial-button" class="go-pt-btn go-pt-btn--trial <?php echo $is_best ? 'go-pt-btn--best-alt' : ''; ?>"
-                                        data-go-pt="trial"
-                                        data-plan-id="<?php echo esc_attr( $pl['plan_id'] ); ?>"
-                                        data-plan-name="<?php echo esc_attr( $pl['plan_name'] ); ?>">
-                                    Free Trial
-                                </button>
-                            <?php endif; ?>
-                        </div>
+						<div class="go-pt-card__cta">
+							<?php $btn_base_id = $prefix . '-' . strtolower( preg_replace( '/[^a-z0-9]+/i', '-', (string) $pl['plan_name'] ) ); ?>
+							<button id="<?php echo esc_attr( $btn_base_id ); ?>-buy-button" class="go-pt-btn go-pt-btn--buy <?php echo $is_best ? 'go-pt-btn--best' : ''; ?>"
+							        data-go-pt="buy"
+							        data-plan-id="<?php echo esc_attr( $pl['plan_id'] ); ?>"
+							        data-plan-name="<?php echo esc_attr( $pl['plan_name'] ); ?>">
+								Buy Now
+							</button>
+							<?php if ( ! empty( $pl['has_trial'] ) ) : ?>
+								<button id="<?php echo esc_attr( $btn_base_id ); ?>-trial-button" class="go-pt-btn go-pt-btn--trial <?php echo $is_best ? 'go-pt-btn--best-alt' : ''; ?>"
+								        data-go-pt="trial"
+								        data-plan-id="<?php echo esc_attr( $pl['plan_id'] ); ?>"
+								        data-plan-name="<?php echo esc_attr( $pl['plan_name'] ); ?>">
+									Free Trial
+								</button>
+							<?php endif; ?>
+						</div>
 
-                        <?php if ( ! empty( $pl['desc'] ) ) : ?>
-                            <p class="go-pt-card__desc"><?php echo esc_html( $pl['desc'] ); ?></p>
-                        <?php endif; ?>
+						<?php if ( ! empty( $pl['desc'] ) ) : ?>
+							<p class="go-pt-card__desc"><?php echo esc_html( $pl['desc'] ); ?></p>
+						<?php endif; ?>
 
-                        <?php if ( ! empty( $pl['features'] ) ) : ?>
-                            <div class="go-pt-features-wrapper" data-go-pt="features-wrapper">
-                                <ul class="go-pt-features" data-go-pt="features">
-                                    <?php foreach ( $pl['features'] as $feat ) : ?>
-                                        <li class="go-pt-feature">
-                                            <span class="go-pt-feature__icon" aria-hidden="true">✓</span>
-                                            <span class="go-pt-feature__text"><?php echo esc_html( $feat ); ?></span>
-                                        </li>
-                                    <?php endforeach; ?>
-                                    <li class="go-pt-feature" data-go-pt="live-sites">
-                                        <span class="go-pt-feature__icon" aria-hidden="true">✓</span>
-                                        <span class="go-pt-feature__text">Use on up to <strong data-go-pt="live-sites-count">—</strong> live sites</span>
-                                    </li>
-                                </ul>
-                            </div>
-                        <?php endif; ?>
-                    </article>
-                <?php endforeach; ?>
-            </div>
+						<?php if ( ! empty( $pl['features'] ) ) : ?>
+							<div class="go-pt-features-wrapper" data-go-pt="features-wrapper">
+								<ul class="go-pt-features" data-go-pt="features">
+									<?php foreach ( $pl['features'] as $feat ) : ?>
+										<li class="go-pt-feature">
+											<span class="go-pt-feature__icon" aria-hidden="true">✓</span>
+											<span class="go-pt-feature__text"><?php echo esc_html( $feat ); ?></span>
+										</li>
+									<?php endforeach; ?>
+									<li class="go-pt-feature" data-go-pt="live-sites">
+										<span class="go-pt-feature__icon" aria-hidden="true">✓</span>
+										<span class="go-pt-feature__text">Use on up to <strong data-go-pt="live-sites-count">—</strong> live sites</span>
+									</li>
+								</ul>
+							</div>
+						<?php endif; ?>
+					</article>
+				<?php endforeach; ?>
+			</div>
 
-            <div class="go-pt-features-toggle-wrapper">
-                <button type="button" class="go-pt-features-toggle" data-go-pt="features-toggle-global" style="display: none;">
-                    Show more features
-                </button>
-            </div>
+			<div class="go-pt-features-toggle-wrapper">
+				<button type="button" class="go-pt-features-toggle" data-go-pt="features-toggle-global" style="display: none;">
+					Show more features
+				</button>
+			</div>
 
-            <script type="application/json" class="go-pt-data"><?php echo wp_json_encode( $payload ); ?></script>
-        </section>
-        <?php
+			<script type="application/json" class="go-pt-data"><?php echo wp_json_encode( $payload ); ?></script>
+		</section>
+		<?php
 
         // Print CSS + JS once per page load
         if ( ! $this->assets_printed ) {
@@ -1347,7 +1481,7 @@ class Bld_Go_PricingTable {
      */
     private function render_assets_once() {
         ?>
-        <style>
+		<style>
             /* Root   --go-pt-muted: #b6b2d6; */
             .go-pt {
                 --go-pt-bg: #0d0b1a;
@@ -1739,9 +1873,9 @@ class Bld_Go_PricingTable {
                 outline: 2px solid var(--go-pt-accent-2);
                 outline-offset: 2px;
             }
-        </style>
+		</style>
 
-        <script>
+    <script>
             /* BrightLeaf GO Pricing Table logic */
             (function () {
                 window.__sessionStart = window.__sessionStart || Date.now();
@@ -1952,7 +2086,7 @@ class Bld_Go_PricingTable {
                         globalToggle.style.display = 'flex';
                         globalToggle.addEventListener('click', () => {
                             const isCollapsed = collapsibleLists.some(item => item.list.classList.contains('go-pt-features--collapsed'));
-
+                            
                             collapsibleLists.forEach(item => {
                                 if (isCollapsed) {
                                     item.list.style.maxHeight = item.list.scrollHeight + 'px';
@@ -1964,7 +2098,7 @@ class Bld_Go_PricingTable {
                             });
 
                             globalToggle.textContent = isCollapsed ? 'Show less features' : 'Show more features';
-
+                            
                             if (!isCollapsed) {
                                 // Scroll back to grid top if collapsing
                                 const grid = root.querySelector('[data-go-pt="grid"]');
@@ -2161,10 +2295,10 @@ class Bld_Go_PricingTable {
                                 }
                                 if (planApplied.length > 0) {
                                     if (cardDiff > 0) {
-                                        const codesLabel = planApplied.map(a => a.code).filter(Boolean).slice(0,3).join(' + ') || (couponPlanCodes[planId] || []).slice(0,3).join(' + ');
-                                        const cycleLabel = billingCycle === 'Annual' ? 'year' : 'month';
-                                        cardBanner.textContent = `${codesLabel}: -${money(cardDiff)} this ${cycleLabel}`;
-                                        cardBanner.classList.add('is-active');
+                                    const codesLabel = planApplied.map(a => a.code).filter(Boolean).slice(0,3).join(' + ') || (couponPlanCodes[planId] || []).slice(0,3).join(' + ');
+                                    const cycleLabel = billingCycle === 'Annual' ? 'year' : 'month';
+                                    cardBanner.textContent = `${codesLabel}: -${money(cardDiff)} this ${cycleLabel}`;
+                                    cardBanner.classList.add('is-active');
                                     } else {
                                         cardBanner.classList.remove('is-active');
                                         cardBanner.textContent = '';
@@ -2246,42 +2380,63 @@ class Bld_Go_PricingTable {
                                 billing_cycle: finalCycle.toLowerCase(),
                                 coupon: couponValue,
                                 purchaseCompleted: (response) => {
-                                    const purchase = response.purchase;
-                                    const isTrial = null !== purchase.trial_ends;
-                                    const isSub = null !== purchase.initial_amount;
+                                    const purchase = (response && response.purchase) || {};
+                                    // Set localStorage bld_track_debug=1 to log the raw checkout response.
+                                    try {
+                                        if (localStorage.getItem('bld_track_debug') === '1') {
+                                            console.log('[BLD pricing] purchaseCompleted response', response);
+                                        }
+                                    } catch (e) {}
+                                    const isTrial = null != purchase.trial_ends;
+                                    const isSub = null != purchase.initial_amount;
                                     const total = isTrial ? 0 : (isSub ? purchase.initial_amount : purchase.gross);
-                                    const ORDER_ID = purchase.id ?? -1;
+                                    const currency = String(purchase.currency || 'usd').toUpperCase();
+                                    // A trial response has no purchase id. Fall back to other ids so the
+                                    // GA4 transaction, the Meta dedupe key and the Reddit Lead (GOCSM #83,
+                                    // which skips events without an id) all get a stable, unique value.
+                                    const ORDER_ID = String(
+                                        purchase.id
+                                        || purchase.subscription_id
+                                        || purchase.license_id
+                                        || (response && response.trial && response.trial.id)
+                                        || ((isTrial ? 'trial-' : 'order-') + plan_id + '-' + ((response && response.user && response.user.id) || Date.now()))
+                                    );
 
-                                    // (Optional) prevent double-firing on refresh
-                                    const firedKey = "fb_purchase_" + ORDER_ID;
-                                    if (!localStorage.getItem(firedKey)) {
-                                        fbq('track', 'Purchase', {
-                                            value: total,
-                                            currency: purchase.currency.toUpperCase(),
-                                            content_type: 'product',
-                                            contents: [{id: plan_id, quantity: 1}],
-                                            num_items: 1,
-                                            is_trial: isTrial,
-                                            show_annual_monthly: ui.show_annual_monthly ? 'yes' : 'no',
-                                        }, {eventID: ORDER_ID});
+                                    // Each tracker runs on its own: one missing or throwing (Meta is
+                                    // consent-gated by GOCSM #213) must not stop the others.
+                                    try {
+                                        const firedKey = 'fb_purchase_' + ORDER_ID;
+                                        if (typeof fbq === 'function' && !localStorage.getItem(firedKey)) {
+                                            fbq('track', 'Purchase', {
+                                                value: total,
+                                                currency: currency,
+                                                content_type: 'product',
+                                                contents: [{id: plan_id, quantity: 1}],
+                                                num_items: 1,
+                                                is_trial: isTrial,
+                                                show_annual_monthly: ui.show_annual_monthly ? 'yes' : 'no',
+                                            }, {eventID: ORDER_ID});
 
-                                        localStorage.setItem(firedKey, "1");
-                                    }
-                                    if (typeof gtag === 'function') {
-                                        gtag('event', 'purchase', {
-                                            transaction_id: ORDER_ID,
-                                            value: total,
-                                            currency: purchase.currency.toUpperCase(),
-                                            items: [{
-                                                id: plan_id,
-                                                quantity: 1,
-                                                item_id: product.product_id,
-                                                item_name: product.product_name
-                                            }],
-                                            is_trial: isTrial,
-                                            show_annual_monthly: ui.show_annual_monthly ? 'yes' : 'no',
-                                        });
-                                    }
+                                            localStorage.setItem(firedKey, '1');
+                                        }
+                                    } catch (e) {}
+                                    try {
+                                        if (typeof gtag === 'function') {
+                                            gtag('event', 'purchase', {
+                                                transaction_id: ORDER_ID,
+                                                value: total,
+                                                currency: currency,
+                                                items: [{
+                                                    id: plan_id,
+                                                    quantity: 1,
+                                                    item_id: product.product_id,
+                                                    item_name: product.product_name
+                                                }],
+                                                is_trial: isTrial,
+                                                show_annual_monthly: ui.show_annual_monthly ? 'yes' : 'no',
+                                            });
+                                        }
+                                    } catch (e) {}
                                 },
                                 track: () => {},
                                 success: (response) => {
@@ -2438,7 +2593,7 @@ class Bld_Go_PricingTable {
                 } catch (e) { /* no-op */ }
             })();
         </script>
-        <?php
+		<?php
     }
 }
 
