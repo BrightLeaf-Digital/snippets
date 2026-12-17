@@ -8,6 +8,11 @@
  * When Gravity Flow Form Connector creates a new entry, ensure multi‑file upload values are
  * arrays (not JSON strings). Decodes JSON when detected and normalizes the array. This allows the
  * entry to be created without errors.
+ *
+ * NOTES:
+ * - Replaces an older version of this snippet that defined a global
+ *   `fix_multifile_upload_json_decode()` function. Both hook the same filter, so deactivate the
+ *   older copy when you install this one.
  */
 
 ( static function () {

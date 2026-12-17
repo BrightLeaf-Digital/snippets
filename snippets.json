@@ -605,8 +605,8 @@
             "description": "When Gravity Flow Form Connector creates a new entry, ensure multi‑file upload values are arrays (not JSON strings).",
             "type": "php",
             "file": "Fix Form Connectors creation of new entry with upload multi files.php",
-            "hash": "sha256:c74629af75f9410df5825b75dc586b7ff0a6ad9824f09e801ebb02cef115aec6",
-            "version": "1.0.1",
+            "hash": "sha256:5610b08b84cdaeb7198675d4aa7db4d10c54512b60ef5a0162bba682970b26ee",
+            "version": "1.0.2",
             "tags": [
                 "Gravity Flow"
             ],
