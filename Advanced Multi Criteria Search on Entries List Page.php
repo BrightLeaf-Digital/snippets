@@ -163,7 +163,7 @@ if ( ! class_exists( 'BL_GF_Advanced_Filters' ) ) {
 			}
 
 			$payload = $GLOBALS['bl_gf_adv_payload'];
-			$json    = wp_json_encode( $payload );
+			$json    = wp_json_encode( $payload, JSON_HEX_TAG | JSON_HEX_AMP );
 			if ( ! $json ) {
 				$json = '{}';
 			}
@@ -565,7 +565,7 @@ JS;
 		 * @return array
 		 */
 		public function apply_filters( $args ) {
-			if ( ! is_admin() || ! current_user_can( 'gform_full_access' ) ) {
+			if ( ! is_array( $args ) || ! is_admin() || ! current_user_can( 'gform_full_access' ) ) {
 				return $args;
 			}
 

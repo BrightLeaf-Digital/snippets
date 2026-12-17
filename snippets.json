@@ -110,8 +110,8 @@
             "description": "This snippet adds advanced search capabilities to the entries list page, allowing you to search by multiple criteria with ANY or ALL of the conditions evaluating to true.",
             "type": "php",
             "file": "Advanced Multi Criteria Search on Entries List Page.php",
-            "hash": "sha256:bc00636da43153960229703fcd72cc409f758a64b05844f95d0800768b24d360",
-            "version": "1.0.0",
+            "hash": "sha256:ca86850609ea53e90dd3a98b73b94b6459e9cd57354f89f45501d2ef3bfdc3d5",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
