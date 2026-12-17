@@ -2524,6 +2524,986 @@
                     "gravityforms/gravityforms.php"
                 ]
             }
+        },
+        {
+            "id": "require-every-column-in-a-gravity-forms-list-field",
+            "name": "Require Every Column in a Gravity Forms List Field",
+            "description": "Requires each started row of a List field to fill every column, or chosen columns, and names the missing ones.",
+            "type": "php",
+            "file": "Require Every Column in a Gravity Forms List Field.php",
+            "hash": "sha256:f59521c94a82d282633d124422f91063606a4c775de8bf2e9f03b87172551c13",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "exclude-fields-from-the-gravity-forms-all-fields-merge-tag",
+            "name": "Exclude Fields from the Gravity Forms All Fields Merge Tag",
+            "description": "Keeps chosen fields out of {all_fields}, for good with a field setting or for one email with a modifier.",
+            "type": "php",
+            "file": "Exclude Fields from the Gravity Forms All Fields Merge Tag.php",
+            "hash": "sha256:54c413189159da8857164d049a052fc2389202393e4e3f058a211e1da4fdc04d",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "auto-grow-paragraph-text-fields",
+            "name": "Auto-Grow Paragraph Text Fields",
+            "description": "Paragraph Text boxes grow as people type, up to a maximum height, so long answers stay readable.",
+            "type": "php",
+            "file": "Auto-Grow Paragraph Text Fields.php",
+            "hash": "sha256:4a9331a85354ddcdc38f7715b4f189f9c8dd13f9e7930fd66134e4a140fd50ea",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "rounding-and-precision-for-gravity-math-with-global-variables",
+            "name": "Rounding and Precision for Gravity Math with Global Variables",
+            "description": "Rounds Gravity Math results up, down or to the nearest value, fixes the decimals or shows scientific notation, with the precision kept in a Global Variable.",
+            "type": "php",
+            "file": "Rounding and Precision for Gravity Math with Global Variables.php",
+            "hash": "sha256:dbe9863dc8b190290b36ec8fae55467eb52da041dd9256e675b33e244bec6178",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Kit",
+                "GravityOps"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityview-math/gravityview-math.php"
+                ]
+            }
+        },
+        {
+            "id": "set-the-number-of-list-field-rows-from-another-field",
+            "name": "Set the Number of List Field Rows from Another Field",
+            "description": "Makes a List field show as many rows as another field says, for example one row per guest.",
+            "type": "php",
+            "file": "Set the Number of List Field Rows from Another Field.php",
+            "hash": "sha256:66e56ef4232f1916260f89e6b2f601ed973006668b90d45acc8fb9127ac06ce4",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "split-one-submission-into-multiple-entries",
+            "name": "Split One Submission into Multiple Entries",
+            "description": "Turns one submission into one entry per person or item, from a List field of attendees or a checkbox of choices, each linked back to the original.",
+            "type": "php",
+            "file": "Split One Submission into Multiple Entries.php",
+            "hash": "sha256:ebefd6c55a0ea98f649abfc820440dc35606ab8c32e2f6d0ebbcd391ef0b8bd1",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "archive-entries-when-a-gravity-flow-workflow-completes",
+            "name": "Archive Entries When a Gravity Flow Workflow Completes",
+            "description": "Moves entries to an Archived view some days after their Gravity Flow workflow completes, where they stay searchable and can be restored.",
+            "type": "php",
+            "file": "Archive Entries When a Gravity Flow Workflow Completes.php",
+            "hash": "sha256:8a6c51a391e6f9a525c47d96508ede639c289b7c9c74878cae0b5ee936aa29dd",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "Gravity Flow"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php",
+                    "gravityflow/gravityflow.php"
+                ]
+            }
+        },
+        {
+            "id": "archive-and-restore-old-gravity-forms-entries",
+            "name": "Archive and Restore Old Gravity Forms Entries",
+            "description": "Moves finished or old entries out of the everyday entries list without deleting them, and restores them when needed.",
+            "type": "php",
+            "file": "Archive and Restore Old Gravity Forms Entries.php",
+            "hash": "sha256:d82656e0d53d451c8f6a30ec040708d98590a2ac96ac4d5d741a7265d7356011",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "all-fields-designer-for-gravity-forms",
+            "name": "All Fields Designer for Gravity Forms",
+            "description": "Decides what {all_fields} shows and how it looks: hide fields or personal data, add HTML fields, fold sections, show edits and pick a layout per notification.",
+            "type": "php",
+            "file": "All Fields Designer for Gravity Forms.php",
+            "hash": "sha256:518b5e9c9d5e0fb44b9119c595c927b70cbdfbc8e0e1ede8f708de00c9e1baf1",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "list-field-toolkit-for-gravity-forms",
+            "name": "List Field Toolkit for Gravity Forms",
+            "description": "Adds the List field settings people keep asking for: rows from a number, minimum rows, required columns, numbered rows, placeholders, merging and one entry per row.",
+            "type": "php",
+            "file": "List Field Toolkit for Gravity Forms.php",
+            "hash": "sha256:514eb805728c4d3d0e512665c4936e5eade2abf29324ed81ca3d18c27ee6a564",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "remove-empty-addresses-from-gravity-forms-notification-recipients",
+            "name": "Remove Empty Addresses from Gravity Forms Notification Recipients",
+            "description": "Sends a notification to the valid addresses instead of losing it because one recipient is empty or not an email address.",
+            "type": "php",
+            "file": "Remove Empty Addresses from Gravity Forms Notification Recipients.php",
+            "hash": "sha256:9f604640c7df08c92bb3ddedb65e22de224230fd6f9c0e498a84052451654485",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "send-gravity-forms-notifications-on-gravity-flow-workflow-events",
+            "name": "Send Gravity Forms Notifications on Gravity Flow Workflow Events",
+            "description": "Sends Gravity Forms notifications when a Gravity Flow step starts, completes, expires or is reverted, without a Notification step for each.",
+            "type": "php",
+            "file": "Send Gravity Forms Notifications on Gravity Flow Workflow Events.php",
+            "hash": "sha256:db146277a2b7efd051efeb652666ab8c7f3ad5b8180ded41ed21daa1f5d39034",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "Gravity Flow"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php",
+                    "gravityflow/gravityflow.php"
+                ]
+            }
+        },
+        {
+            "id": "force-a-default-value-that-visitors-cannot-change",
+            "name": "Force a Default Value That Visitors Cannot Change",
+            "description": "Keeps a field's default value even if the browser sends something else, such as a price code, a source or a value from the signed-in user.",
+            "type": "php",
+            "file": "Force a Default Value That Visitors Cannot Change.php",
+            "hash": "sha256:361903b3a510c2e3c3670187097a35f5fdd0302e49feb6c9b93c35bd7d2cd462",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "rich-text-editor-for-gravity-forms-html-fields",
+            "name": "Rich Text Editor for Gravity Forms HTML Fields",
+            "description": "Edits the content of a Gravity Forms HTML field with the WordPress editor instead of raw markup.",
+            "type": "php",
+            "file": "Rich Text Editor for Gravity Forms HTML Fields.php",
+            "hash": "sha256:9d9a6c2199e97d8dbc42109399087ab686e01330ccc1dab8fc40238a1ddddcc3",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "block-skipping-ahead-in-gravityops-multi-media-videos",
+            "name": "Block Skipping Ahead in GravityOps Multi-Media Videos",
+            "description": "Stops viewers jumping past the furthest point they have watched in a GravityOps Multi-Media video, with a short notice when they try.",
+            "type": "php",
+            "file": "Block Skipping Ahead in GravityOps Multi-Media Videos.php",
+            "hash": "sha256:8d2b5998e32b4f6ec446e5c216d3adbcb123d24bb86cb929026eea401b3bd64c",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "GravityOps"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "override-field-labels-defaults-and-choices-from-the-gravity-forms-shortcode",
+            "name": "Override Field Labels Defaults and Choices from the Gravity Forms Shortcode",
+            "description": "Lets each [gravityform] shortcode change field labels, default values, placeholders and choices, so one form serves many pages.",
+            "type": "php",
+            "file": "Override Field Labels Defaults and Choices from the Gravity Forms Shortcode.php",
+            "hash": "sha256:b18ec3750c3918592aa83ca261f7b76d6d878ddf3539fdb9bad640e5e2611ffc",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "add-entry-button-with-prefilled-values-for-gravityview",
+            "name": "Add Entry Button with Prefilled Values for GravityView",
+            "description": "Adds an \"Add\" button to a GravityView View that opens a form prefilled from the entry, the signed-in user or the View's search, through a signed link.",
+            "type": "php",
+            "file": "Add Entry Button with Prefilled Values for GravityView.php",
+            "hash": "sha256:dd925d57758c9cbd9b537f239fdeadeceed0a72da3d253b962b3ab53b13c914d",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "Gravity View"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "sequential-and-unique-ids-for-gravity-forms-entries",
+            "name": "Sequential and Unique IDs for Gravity Forms Entries",
+            "description": "Gives each entry a number such as INV-2026-00042, per field or shared across forms, with prefix, padding, yearly restart, or a unique random code.",
+            "type": "php",
+            "file": "Sequential and Unique IDs for Gravity Forms Entries.php",
+            "hash": "sha256:10cd2f964ab03f8df2294de7bc024550ed10a36d41db798d06fbdf88726aaad1",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "entry-counts-and-stats-shortcodes-for-gravity-forms",
+            "name": "Entry Counts and Stats Shortcodes for Gravity Forms",
+            "description": "Shortcodes that show live numbers from a form's entries on any page: counts, totals, averages, seats left and per-choice counts, with a builder.",
+            "type": "php",
+            "file": "Entry Counts and Stats Shortcodes for Gravity Forms.php",
+            "hash": "sha256:bf51365191d50f2dbbd0eaf773dd47f8c64aa568a7479b1024f3d7acb20002b4",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "limit-gravity-forms-submissions-per-user-per-day-week-or-month",
+            "name": "Limit Gravity Forms Submissions per User per Day Week or Month",
+            "description": "Lets each person submit a form only so many times per day, week or month, by account when signed in and by IP address otherwise.",
+            "type": "php",
+            "file": "Limit Gravity Forms Submissions per User per Day Week or Month.php",
+            "hash": "sha256:fbc0f1e558bc9d97640c6d9b02010f9feb77dd3fd6cb73832ce73e6b8fe18e82",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "open-a-gravity-form-only-during-weekly-opening-hours",
+            "name": "Open a Gravity Form Only During Weekly Opening Hours",
+            "description": "Shows a form only during set hours each week, with a closed message and the next opening time the rest of the week.",
+            "type": "php",
+            "file": "Open a Gravity Form Only During Weekly Opening Hours.php",
+            "hash": "sha256:1b7213805024e6b9b2a7ef5da202ca0df724862d2741bbdbb596260f32df0101",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "redirect-to-login-when-a-registration-email-already-exists",
+            "name": "Redirect to Login When a Registration Email Already Exists",
+            "description": "Sends someone who registers with an email that already has an account to the login page, and back to the form, instead of showing an error.",
+            "type": "php",
+            "file": "Redirect to Login When a Registration Email Already Exists.php",
+            "hash": "sha256:04f11c36ea2b4cc6268823b1a5d3879cef96feb328061ca9c0d7a54a879a57aa",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php",
+                    "gravityformsuserregistration/userregistration.php"
+                ]
+            }
+        },
+        {
+            "id": "round-robin-assignment-in-gravity-forms",
+            "name": "Round-Robin Assignment in Gravity Forms",
+            "description": "Gives each new entry the next person or value from a list, in turn, with weighted shares and people skipped while away.",
+            "type": "php",
+            "file": "Round-Robin Assignment in Gravity Forms.php",
+            "hash": "sha256:8a3f186ddd37db2fc31b02ac79fa9fef0e4c0bf8685874daad83146f4929902c",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "randomise-questions-in-gravity-forms-quizzes-and-surveys",
+            "name": "Randomise Questions in Gravity Forms Quizzes and Surveys",
+            "description": "Shows quiz, survey or test questions in a different order for each visitor, or a random few, and keeps the order each person saw.",
+            "type": "php",
+            "file": "Randomise Questions in Gravity Forms Quizzes and Surveys.php",
+            "hash": "sha256:2bb3940b227d6d95f0afe1a186356993b26b16284634dfa99b5b2b5139b41541",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "run-feeds-after-an-entry-is-edited-in-gravityview",
+            "name": "Run Feeds After an Entry Is Edited in GravityView",
+            "description": "Sends an entry to its feeds again after it is edited in GravityView Edit Entry, Inline Edit or the entry screen, with a per-feed switch.",
+            "type": "php",
+            "file": "Run Feeds After an Entry Is Edited in GravityView.php",
+            "hash": "sha256:d703ea9963f5ac64d51015ea7ff724ee9954ab5aa48e1ee1f2179012c6d2d251",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "Gravity View"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php",
+                    "gravityview/gravityview.php"
+                ]
+            }
+        },
+        {
+            "id": "round-robin-assignee-for-gravity-flow",
+            "name": "Round-Robin Assignee for Gravity Flow",
+            "description": "Assigns each entry reaching a Gravity Flow step to one person from a role or list, in turn, passing over people who are away.",
+            "type": "php",
+            "file": "Round-Robin Assignee for Gravity Flow.php",
+            "hash": "sha256:9c5adf59249a0324a7f8fa4f1deb986b8932c042bd12be446f659611a1c960f7",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "Gravity Flow"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php",
+                    "gravityflow/gravityflow.php"
+                ]
+            }
+        },
+        {
+            "id": "fundraising-goal-thermometer-for-gravityops-charts",
+            "name": "Fundraising Goal Thermometer for GravityOps Charts",
+            "description": "Shows progress toward a goal (money raised, sign-ups, hours pledged) as a half-circle gauge with the [gravityops_chart] shortcode.",
+            "type": "php",
+            "file": "Fundraising Goal Thermometer for GravityOps Charts.php",
+            "hash": "sha256:c05aba82e9d4420d9679def83b20ae973fc91b02945f9cb84d2229b49cc34d65",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "GravityOps"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "live-poll-results-chart-for-gravityops-charts",
+            "name": "Live Poll Results Chart for GravityOps Charts",
+            "description": "Turns any choice question into a live poll chart with each choice's count and share, shown on any page and to the voter after they vote.",
+            "type": "php",
+            "file": "Live Poll Results Chart for GravityOps Charts.php",
+            "hash": "sha256:0d6089adcb47f4dffa69ab20e2a6235fc4d72e3e0d997d404d1954ecf7516220",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "GravityOps"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "submission-limits-and-form-schedules-for-gravity-forms",
+            "name": "Submission Limits and Form Schedules for Gravity Forms",
+            "description": "Limits how often a form can be submitted (per user, role, IP, field value or overall) and opens forms only during set hours or date windows.",
+            "type": "php",
+            "file": "Submission Limits and Form Schedules for Gravity Forms.php",
+            "hash": "sha256:450b00ae964d7ac9c9aece7305bc1bbfe0bbc1fc6ae5a52c55a4f339bb159556",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "user-registration-helpers-for-gravity-forms",
+            "name": "User Registration Helpers for Gravity Forms",
+            "description": "Handles existing emails on registration forms (error, skip, log in, or a confirmed account update), role fields, profile pictures, activation pages and delayed feeds.",
+            "type": "php",
+            "file": "User Registration Helpers for Gravity Forms.php",
+            "hash": "sha256:11beec76aee26d60b2c7333a43ffcc02dbb0ef48e782fd09599b459fd35fc44c",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php",
+                    "gravityformsuserregistration/userregistration.php"
+                ]
+            }
+        },
+        {
+            "id": "block-disposable-and-role-based-email-addresses",
+            "name": "Block Disposable and Role-Based Email Addresses",
+            "description": "Turns away disposable email services and shared mailboxes such as info@ on Gravity Forms Email fields.",
+            "type": "php",
+            "file": "Block Disposable and Role-Based Email Addresses.php",
+            "hash": "sha256:05d63e2ed6fef076f676f06bc7887035db5d88596b4b6ba88a17aa9479422334",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "prevent-double-click-duplicate-gravity-forms-submissions",
+            "name": "Prevent Double-Click Duplicate Gravity Forms Submissions",
+            "description": "Saves one entry when someone double-clicks Submit or the browser sends the same form twice.",
+            "type": "php",
+            "file": "Prevent Double-Click Duplicate Gravity Forms Submissions.php",
+            "hash": "sha256:71fa01916ac6e1eb320e781d5b82300f37bc2ce66d7e68d44556068d8025a7c8",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "resend-selected-gravity-forms-notifications-from-the-entry-screen",
+            "name": "Resend Selected Gravity Forms Notifications from the Entry Screen",
+            "description": "Keeps chosen notifications for sending by hand only and lets the entry screen resend selected notifications, recording who sent which.",
+            "type": "php",
+            "file": "Resend Selected Gravity Forms Notifications from the Entry Screen.php",
+            "hash": "sha256:385aaa38486d9b0a4dfe77a8662c291a032c36b445f5df97aa73239b66ad2d52",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "resend-notifications-from-the-gravity-flow-inbox",
+            "name": "Resend Notifications from the Gravity Flow Inbox",
+            "description": "Lets the people a Gravity Flow step is waiting on resend chosen notifications from the workflow page, without access to the entry screen.",
+            "type": "php",
+            "file": "Resend Notifications from the Gravity Flow Inbox.php",
+            "hash": "sha256:b233768ca9e0638009a5e2d84737ff9dea12c3cf1502fae215f543e45e0f5318",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "Gravity Flow"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php",
+                    "gravityflow/gravityflow.php"
+                ]
+            }
+        },
+        {
+            "id": "email-gravity-flow-assignees-when-a-note-is-added",
+            "name": "Email Gravity Flow Assignees When a Note Is Added",
+            "description": "Emails the people a Gravity Flow step is waiting on, and optionally the submitter, when someone adds a note to the entry.",
+            "type": "php",
+            "file": "Email Gravity Flow Assignees When a Note Is Added.php",
+            "hash": "sha256:6d55c37f62af7780da65d66c5cdcdbeaff4d120b23fea908935f4c6b11186793",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "Gravity Flow"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php",
+                    "gravityflow/gravityflow.php"
+                ]
+            }
+        },
+        {
+            "id": "submit-another-entry-without-reloading-the-page",
+            "name": "Submit Another Entry Without Reloading the Page",
+            "description": "Shows the confirmation and a fresh copy of the form right away after submitting, with chosen answers kept, so people can enter several in a row.",
+            "type": "php",
+            "file": "Submit Another Entry Without Reloading the Page.php",
+            "hash": "sha256:b299ce221353f75bb4cf26aeb91ed96cd516b46d0468e62623bcce0501ff96ae",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "read-only-fields-in-gravity-forms",
+            "name": "Read-Only Fields in Gravity Forms",
+            "description": "Shows a field's value without letting visitors change it, always or only when prefilled, conditional or editing in GravityView, enforced on the server.",
+            "type": "php",
+            "file": "Read-Only Fields in Gravity Forms.php",
+            "hash": "sha256:a8a45d7b6f2acaf9b534a22138e80995c2b36ed4b58a1807d6dcca25493e9fd5",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "recipient-groups-for-mass-email-notifications",
+            "name": "Recipient Groups for Mass Email Notifications",
+            "description": "Sends a Mass Email Notifications email to a named group of people, such as the board or volunteers, without a sign-up form for them first.",
+            "type": "php",
+            "file": "Recipient Groups for Mass Email Notifications.php",
+            "hash": "sha256:758bf016bce70fcd397dec91df37f9fa11052f3f6bdf01ae831d71e4ae616902",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms",
+                "GravityOps"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "spam-and-abuse-shield-for-gravity-forms",
+            "name": "Spam and Abuse Shield for Gravity Forms",
+            "description": "Keeps spam out of Gravity Forms: reCAPTCHA coverage report, blocklist, double-click guard, Enter key guard and a daily spam digest with restore links.",
+            "type": "php",
+            "file": "Spam and Abuse Shield for Gravity Forms.php",
+            "hash": "sha256:c131cc391b72302ba61c1d2f171955f3b877e715e4b015d347b20e781bb7b94e",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
+        },
+        {
+            "id": "entry-admin-tools-for-gravity-forms",
+            "name": "Entry Admin Tools for Gravity Forms",
+            "description": "Entry admin tools Gravity Forms leaves out: add entries by hand, correct orders and payments, manual notifications, note emails, combined exports and payer totals.",
+            "type": "php",
+            "file": "Entry Admin Tools for Gravity Forms.php",
+            "hash": "sha256:931803ea05fa4f4b2df94df93d0a4295139430b91266dace5fa2fbcb0e4933ee",
+            "version": "1.0.0",
+            "tags": [
+                "Gravity Forms"
+            ],
+            "scope": {
+                "context": "everywhere",
+                "hook": "plugins_loaded",
+                "priority": 10
+            },
+            "requires": {
+                "php": "8.0",
+                "wordpress": "6.0",
+                "plugins": [
+                    "gravityforms/gravityforms.php"
+                ]
+            }
         }
     ]
 }
