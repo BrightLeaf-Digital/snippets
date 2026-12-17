@@ -57,7 +57,7 @@ add_action(
 		// stripped by GF from the JS object for security, so we pass it separately.
 		$form_data        = GFAPI::get_form( $form_id );
 		$notifications    = $form_data['notifications'] ?? [];
-		$notifications_js = wp_json_encode( array_values( $notifications ) );
+		$notifications_js = wp_json_encode( array_values( $notifications ), JSON_HEX_TAG | JSON_HEX_AMP );
 		?>
 		<script id="gf-dependency-heatmap-js">
 			<?php

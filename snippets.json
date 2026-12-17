@@ -555,8 +555,8 @@
             "description": "- Provide a visual representation of field dependencies in the Gravity Forms editor.",
             "type": "php",
             "file": "Field Dependency Heatmap.php",
-            "hash": "sha256:ee1bd9d1b395c6cae522e14635da085f8fd89f49f16ab42cd1caad953878c32a",
-            "version": "1.0.0",
+            "hash": "sha256:94424e29c6682bb1ca9ff3dde30e56237972b26d0ab2a953f38cb21fd2119b77",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Forms"
             ],
