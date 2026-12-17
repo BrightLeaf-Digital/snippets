@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_filter(
 	'gravityflow_step_settings_fields',
 	function ( $settings, $current_step_id = 0 ) {
-		if ( ! isset( $settings[0]['fields'] ) || ! is_array( $settings[0]['fields'] ) ) {
+		if ( ! is_array( $settings ) || ! isset( $settings[0]['fields'] ) || ! is_array( $settings[0]['fields'] ) ) {
 			return $settings;
 		}
 
@@ -108,7 +108,7 @@ add_filter(
 	'gravityflow_next_step',
 	function ( $step, $current_step, $entry ) {
 		// If workflow is paused, do not proceed to the next step
-		if ( isset( $entry['workflow_final_status'] ) && 'paused' === $entry['workflow_final_status'] ) {
+		if ( is_array( $entry ) && 'paused' === rgar( $entry, 'workflow_final_status' ) ) {
 			return false;
 		}
 		return $step;
@@ -120,6 +120,15 @@ add_filter(
 add_action(
 	'gravityflow_step_complete',
 	function ( $step_id, $entry_id, $form_id, $status, $step ) {
+		if ( ! is_object( $step ) || ! method_exists( $step, 'get_setting' ) ) {
+			return;
+		}
+
+		$entry_id = absint( $entry_id );
+		if ( ! $entry_id ) {
+			return;
+		}
+
 		// Check if the setting is enabled for this step
 		$pause = $step->get_setting( 'pause_after_step' );
 		if ( empty( $pause ) ) {

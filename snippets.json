@@ -209,8 +209,8 @@
             "description": "Adds a setting to every Gravity Flow workflow step that pauses the entry on that step.",
             "type": "php",
             "file": "Checkbox to pause workflow on step.php",
-            "hash": "sha256:37fe0a56ad84939a2c90514a8173bf2f53fdc7d7943ed9bfae8e87087055171d",
-            "version": "1.0.0",
+            "hash": "sha256:f5c2250b190454720e55345f0d1a8927119b51a178e75167c05231059c9eb8a9",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Flow"
             ],
