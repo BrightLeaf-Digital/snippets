@@ -12,6 +12,12 @@
  *
  * It will look for "parameter name" in the query strings of the URL and replace the merge tag with
  * the value for that paramater.
+ *
+ * NOTES:
+ * - The value is HTML-escaped in page content, widgets and GravityView output, so a
+ *   parameter cannot inject markup or break out of an HTML attribute. In Gravity Forms it
+ *   follows the escaping Gravity Forms asks for: URL-encoded in URLs, HTML-escaped in HTML,
+ *   and left as plain sanitized text where Gravity Forms escapes the value itself.
  */
 
 if ( ! function_exists( 'bl_gogetthis_replace_tags' ) ) {
@@ -22,11 +28,12 @@ if ( ! function_exists( 'bl_gogetthis_replace_tags' ) ) {
 	 * It replaces them with the corresponding value from the `$_GET` global if the parameter exists,
 	 * otherwise leaves the placeholders unchanged.
 	 *
-	 * @param string $text The input text containing placeholders to be replaced.
+	 * @param string $text   The input text containing placeholders to be replaced.
+	 * @param string $escape How to escape each value: 'html', 'url' or 'none'.
 	 *
 	 * @return string The processed text with placeholders replaced, or the original text if no replacements were made.
 	 */
-	function bl_gogetthis_replace_tags( $text ) {
+	function bl_gogetthis_replace_tags( $text, $escape = 'html' ) {
 		if ( ! is_string( $text ) || '' === trim( $text ) ) {
 			return $text;
 		}
@@ -38,7 +45,7 @@ if ( ! function_exists( 'bl_gogetthis_replace_tags' ) ) {
 
 		return preg_replace_callback(
 			'/\{gogetthis:([^}]+)\}/',
-			function ( $matches ) {
+			function ( $matches ) use ( $escape ) {
 				$param = trim( $matches[1] );
 
 				// If parameter name is empty → empty string
@@ -57,10 +64,37 @@ if ( ! function_exists( 'bl_gogetthis_replace_tags' ) ) {
 					$raw = implode( ',', $raw );
 				}
 
-				return sanitize_text_field( $raw );
+				$raw = sanitize_text_field( $raw );
+
+				if ( 'url' === $escape ) {
+					return rawurlencode( $raw );
+				}
+
+				return 'none' === $escape ? $raw : esc_html( $raw );
 			},
 			$text
 		);
+	}
+}
+
+if ( ! function_exists( 'bl_gogetthis_replace_gf_tags' ) ) {
+	/**
+	 * Replaces {gogetthis:*} tags in Gravity Forms text, escaped the way Gravity Forms asks.
+	 *
+	 * @param string $text       The text being processed.
+	 * @param array  $form       The form.
+	 * @param array  $entry      The entry.
+	 * @param bool   $url_encode Whether Gravity Forms wants values URL-encoded.
+	 * @param bool   $esc_html   Whether Gravity Forms wants values HTML-escaped.
+	 *
+	 * @return string The processed text.
+	 */
+	function bl_gogetthis_replace_gf_tags( $text, $form = [], $entry = [], $url_encode = false, $esc_html = false ) {
+		if ( $url_encode ) {
+			return bl_gogetthis_replace_tags( $text, 'url' );
+		}
+
+		return bl_gogetthis_replace_tags( $text, $esc_html ? 'html' : 'none' );
 	}
 }
 
@@ -84,7 +118,7 @@ add_filter( 'widget_block_content', 'bl_gogetthis_replace_tags', 12 );
  *  - notifications
  *  - HTML fields, etc.
  */
-add_filter( 'gform_pre_replace_merge_tags', 'bl_gogetthis_replace_tags', 10, 1 );
+add_filter( 'gform_pre_replace_merge_tags', 'bl_gogetthis_replace_gf_tags', 10, 5 );
 
 /**
  * 3) Apply in GravityView field output.
