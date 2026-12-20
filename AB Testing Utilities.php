@@ -266,9 +266,10 @@ class BL_ABTest {
         $path   = defined( 'COOKIEPATH' ) ? COOKIEPATH : '/';
         $domain = defined( 'COOKIE_DOMAIN' ) ? COOKIE_DOMAIN : '';
 
-        // Avoid warnings if headers already sent
+        // Avoid warnings if headers already sent. Not HttpOnly: the browser script reads this
+        // cookie to show the same version the server recorded, and it holds no secret.
         if ( ! headers_sent() ) {
-            setcookie( $name, $value, $ttl, $path, $domain, is_ssl(), true );
+            setcookie( $name, $value, $ttl, $path, $domain, is_ssl(), false );
         }
 
         // Ensure current request sees it too
@@ -387,10 +388,14 @@ class BL_ABTest {
      * @return string The modified block content with added data attributes for A/B testing.
      */
     public static function filter_render_block( $block_content, $block ) {
+        if ( ! is_string( $block_content ) || ! is_array( $block ) ) {
+            return $block_content;
+        }
+
         // Check for the class in the block attributes (Gutenberg way)
         $class_name = $block['attrs']['className'] ?? '';
 
-        if ( ! $class_name || stripos( $class_name, 'abtestcontainer-' ) === false ) {
+        if ( ! $class_name || ! is_string( $class_name ) || stripos( $class_name, 'abtestcontainer-' ) === false ) {
             return $block_content;
         }
 
@@ -460,7 +465,7 @@ class BL_ABTest {
      */
     public static function gf_replace_merge_tags( $text ) {
         // Support {abtestversion:slug}
-        if ( ! str_contains( $text, '{abtestversion:' ) ) {
+        if ( ! is_string( $text ) || ! str_contains( $text, '{abtestversion:' ) ) {
             return $text;
         }
 
@@ -484,7 +489,7 @@ class BL_ABTest {
      * @return string
      */
     public static function gf_dynamic_population( $value, $field, $name ) {
-        if ( stripos( $name, 'abtestversion_' ) !== 0 ) {
+        if ( ! is_string( $name ) || ! is_object( $field ) || stripos( $name, 'abtestversion_' ) !== 0 ) {
             return $value;
         }
 
@@ -499,7 +504,7 @@ class BL_ABTest {
         add_filter(
             'gform_field_content',
             function ( $field_content, $field_obj ) use ( $slug, $field ) {
-                if ( (int) $field_obj->id === (int) $field->id ) {
+                if ( is_string( $field_content ) && is_object( $field_obj ) && (int) $field_obj->id === (int) $field->id ) {
                     // We look for name="input_X" and inject data-abtest-slug
                     return str_replace( 'name="input_', 'data-abtest-slug="' . esc_attr( $slug ) . '" name="input_', $field_content );
                 }

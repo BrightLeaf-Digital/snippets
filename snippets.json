@@ -39,8 +39,8 @@
             "description": "A production-ready, client-first A/B testing utility designed for WordPress.",
             "type": "php",
             "file": "AB Testing Utilities.php",
-            "hash": "sha256:bb7ad8c68a3c643d47e0bf119cd147767da1f10bd0f7183b68f783d60fa13d75",
-            "version": "1.0.0",
+            "hash": "sha256:f1eb27b3e446e13f6cbcdaff3ce63d9b0df254ed7e628c2bcfbccc7e3f5aa9f0",
+            "version": "1.0.1",
             "tags": [
                 "WordPress",
                 "Gravity Forms"
