@@ -65,6 +65,10 @@
 	);
 
 	$add_note = static function ( $entry, $step, $note_entry_id ) {
+		if ( ! is_object( $step ) || ! is_array( $entry ) ) {
+			return;
+		}
+
 		$user_id = isset( $entry['created_by'] ) ? (int) $entry['created_by'] : 0;
 		$user    = $user_id ? get_user_by( 'id', $user_id ) : false;
 		$name    = ( $user && isset( $user->display_name ) ) ? $user->display_name : 'System';
@@ -93,7 +97,7 @@
 	add_action(
 		'gravityflow_step_start',
 		static function ( $step_id, $entry_id, $form_id, $status, $step ) use ( $add_note ) {
-			if ( method_exists( $step, 'get_type' ) && 'update_entry' === $step->get_type() ) {
+			if ( is_object( $step ) && method_exists( $step, 'get_type' ) && 'update_entry' === $step->get_type() ) {
 				$entry = GFAPI::get_entry( (int) $entry_id );
 				if ( is_wp_error( $entry ) ) {
 					return;

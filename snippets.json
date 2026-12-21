@@ -1326,8 +1326,8 @@
             "description": "This snippet enhances the Update Entry and Create Entry workflow steps in Gravity Flow by allowing a field value to be automatically saved as an entry note.",
             "type": "php",
             "file": "Update Entry and Create Entry Workflow Steps can Save a field value as entry note.php",
-            "hash": "sha256:50f76fa57171af30e3377e5bfb16d66cfed3411df97c15b720d5dde67db79be3",
-            "version": "1.0.0",
+            "hash": "sha256:e18324062ee4b9d7d565568c9283a296b14f474405755b8345f45b51751946b6",
+            "version": "1.0.1",
             "tags": [
                 "Gravity Flow"
             ],
