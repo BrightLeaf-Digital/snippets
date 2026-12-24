@@ -138,6 +138,8 @@
  *   expires, visitors get the last good copy (kept for a week) and the refresh runs after the
  *   page has been sent. A failed Freemius call is not retried for a minute, so an outage does
  *   not slow every page down.
+ * - An opened checkout is reported to Google Analytics as `begin_checkout` (`gtag`), with the
+ *   price shown, the currency and the plan.
  * - Completed checkouts are reported to Google Analytics (`gtag` purchase event) and the Meta
  *   pixel (`fbq` Purchase event) when either is on the page. Each runs on its own, so one that is
  *   missing or blocked by a consent banner does not stop the other, and trials get a stable
@@ -2389,6 +2391,25 @@ class Bld_Go_PricingTable {
                                 show_refund_badge: true,
                                 billing_cycle: finalCycle.toLowerCase(),
                                 coupon: couponValue,
+                                // Runs once per open, when the checkout has loaded and is shown. A click
+                                // that never opens a checkout does not count as begin_checkout.
+                                afterOpen: () => {
+                                    if (typeof gtag !== 'function') { return; }
+                                    const quoted = opts.trialMode ? 0 : Number(info.final ?? info.base);
+                                    const checkout = {
+                                        currency: String(data.currency || 'USD').toUpperCase(),
+                                        items: [{
+                                            id: plan_id,
+                                            quantity: 1,
+                                            item_id: product.product_id,
+                                            item_name: product.product_name
+                                        }],
+                                        is_trial: Boolean(opts.trialMode),
+                                        show_annual_monthly: ui.show_annual_monthly ? 'yes' : 'no',
+                                    };
+                                    if (Number.isFinite(quoted)) { checkout.value = quoted; }
+                                    gtag('event', 'begin_checkout', checkout);
+                                },
                                 purchaseCompleted: (response) => {
                                     const purchase = (response && response.purchase) || {};
                                     // Set localStorage bld_track_debug=1 to log the raw checkout response.
@@ -2397,9 +2418,12 @@ class Bld_Go_PricingTable {
                                             console.log('[BLD pricing] purchaseCompleted response', response);
                                         }
                                     } catch (e) {}
-                                    const isTrial = null != purchase.trial_ends;
+                                    // A free trial has no purchase, only a trial. A paid trial is a purchase with trial_ends.
+                                    const freeTrial = (response && !response.purchase && response.trial) || null;
+                                    const isTrial = null != freeTrial || null != purchase.trial_ends;
                                     const isSub = null != purchase.initial_amount;
-                                    const total = isTrial ? 0 : (isSub ? purchase.initial_amount : purchase.gross);
+                                    const paid = Number(isSub ? purchase.initial_amount : purchase.gross);
+                                    const total = isTrial ? 0 : (Number.isFinite(paid) ? paid : undefined);
                                     const currency = String(purchase.currency || 'usd').toUpperCase();
                                     // A trial response has no purchase id. Fall back to other ids so the
                                     // GA4 transaction, the Meta dedupe key and the Reddit Lead (GOCSM #83,
@@ -2408,8 +2432,8 @@ class Bld_Go_PricingTable {
                                         purchase.id
                                         || purchase.subscription_id
                                         || purchase.license_id
-                                        || (response && response.trial && response.trial.id)
-                                        || ((isTrial ? 'trial-' : 'order-') + plan_id + '-' + ((response && response.user && response.user.id) || Date.now()))
+                                        || (freeTrial && freeTrial.id)
+                                        || ((isTrial ? 'trial-' : 'order-') + plan_id + '-' + Date.now())
                                     );
 
                                     // Each tracker runs on its own: one missing or throwing (Meta is
@@ -2431,7 +2455,12 @@ class Bld_Go_PricingTable {
                                         }
                                     } catch (e) {}
                                     try {
-                                        if (typeof gtag === 'function') {
+                                        const gaKey = 'ga_purchase_' + ORDER_ID;
+                                        let alreadySent = false;
+                                        try {
+                                            alreadySent = localStorage.getItem(gaKey) === '1';
+                                        } catch (e) {}
+                                        if (typeof gtag === 'function' && !alreadySent) {
                                             gtag('event', 'purchase', {
                                                 transaction_id: ORDER_ID,
                                                 value: total,
@@ -2445,17 +2474,19 @@ class Bld_Go_PricingTable {
                                                 is_trial: isTrial,
                                                 show_annual_monthly: ui.show_annual_monthly ? 'yes' : 'no',
                                             });
+                                            localStorage.setItem(gaKey, '1');
                                         }
                                     } catch (e) {}
                                 },
                                 track: () => {},
                                 success: (response) => {
                                     if (redirect_url) {
-                                        const purchase = response.purchase;
-                                        const isTrial = null !== purchase.trial_ends;
-                                        const ORDER_ID = purchase.id ?? -1;
+                                        const purchase = (response && response.purchase) || {};
+                                        const trial = (response && !response.purchase && response.trial) || null;
+                                        const isTrial = null != trial || null != purchase.trial_ends;
+                                        const ORDER_ID = purchase.id ?? (trial && trial.id) ?? -1;
 
-                                        const user = response.user;
+                                        const user = (response && response.user) || {};
                                         const url = new URL(redirect_url);
                                         url.searchParams.set('order_id', `${ORDER_ID}`);
                                         url.searchParams.set('is_trial', `${isTrial}`);
